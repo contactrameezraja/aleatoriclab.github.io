@@ -100,6 +100,20 @@ section .prose{margin-top:28px}
 .item .ttl{margin-top:6px;font-weight:400}
 @media(max-width:640px){.item{grid-template-columns:1fr;gap:6px}}
 
+/* Works */
+.works{margin-top:40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:52px 28px}
+.work{display:flex;flex-direction:column;gap:12px}
+.work .frame{display:block;overflow:hidden;background:#0b0b0c;aspect-ratio:4/3}
+.work canvas{display:block;width:100%;height:100%;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+a.work:hover canvas,a.work:focus-visible canvas{transform:scale(1.04)}
+.work .meta{display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
+.work h3{font-weight:300;font-size:clamp(21px,2.3vw,28px);letter-spacing:-.02em;line-height:1.15}
+.work .tag{font-size:13px;font-weight:400}
+.work p{font-size:15px;max-width:44ch}
+.work.soon .frame{opacity:.55}
+@media(max-width:640px){.works{grid-template-columns:1fr;gap:36px}}
+@media(prefers-reduced-motion:reduce){.work canvas{transition:none}}
+
 .btn{display:inline-flex;align-items:center;gap:8px;margin-top:30px;padding:13px 22px;border-radius:999px;font-size:14px;font-weight:500;border:1px solid var(--ink);background:var(--ink);color:var(--bg);transition:background .25s,color .25s}
 .btn:hover{background:var(--bg);color:var(--ink)}
 .mail{margin-top:18px;font-size:15px}
@@ -145,6 +159,7 @@ header{transition:border-color .9s ease}
     <a class="brand" href="#top" aria-label="Aleatoric Lab home"><svg id="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" fill="none" stroke="#000" stroke-width="5"/><rect x="37" y="37" width="24" height="24" fill="#000"/></svg><span>Aleatoric Lab</span></a>
     <nav><ul>
       <li class="link"><a href="#about">About</a></li>
+      <li class="link"><a href="#works">Works</a></li>
       <li class="link"><a href="#news">News</a></li>
       <li class="cta"><a href="mailto:rameezis@aleatoriclab.com">Get in touch ↗</a></li>
     </ul></nav>
@@ -203,16 +218,66 @@ header{transition:border-color .9s ease}
     </div>
   </div>
 
+  <section id="works">
+    <div class="wrap">
+      <div class="label"><span class="n">[01]</span><span class="t">Works</span></div>
+      <h2>Small tools for honest uncertainty.</h2>
+      <div class="prose">
+        <p>Each one makes a single idea usable in a minute. Choose one to open it.</p>
+      </div>
+      <div class="works">
+        <a class="work" href="works/five-atoms.html">
+          <span class="frame"><canvas width="960" height="720" id="atoms" aria-hidden="true"></canvas></span>
+          <div class="meta"><h3>Five Atoms Hum Alone</h3><span class="tag">Research · 2026</span></div>
+          <p>How a near-quasicrystal vibrates, and why almost nobody joins in.</p>
+        </a>
+        <a class="work" href="works/calibration-game.html">
+          <span class="frame"><canvas width="960" height="720" data-art="cal" aria-hidden="true"></canvas></span>
+          <div class="meta"><h3>Calibration Game</h3><span class="tag">Game · 2026</span></div>
+          <p>Ten statements. How sure are you, really?</p>
+        </a>
+        <a class="work" href="works/uncertainty-dial.html">
+          <span class="frame"><canvas width="960" height="720" data-art="dial" aria-hidden="true"></canvas></span>
+          <div class="meta"><h3>Uncertainty Dial</h3><span class="tag">Tool · 2026</span></div>
+          <p>Make your chatbot say what it doesn't know.</p>
+        </a>
+        <a class="work" href="works/uncertainty-label.html">
+          <span class="frame"><canvas width="960" height="720" data-art="label" aria-hidden="true"></canvas></span>
+          <div class="meta"><h3>Uncertainty Label</h3><span class="tag">Tool · 2026</span></div>
+          <p>Say how far a model can be trusted, on one page.</p>
+        </a>
+        <a class="work" href="works/know-your-data.html">
+          <span class="frame"><canvas width="960" height="720" data-art="data" aria-hidden="true"></canvas></span>
+          <div class="meta"><h3>Do You Know Your Data</h3><span class="tag">Tool · 2026</span></div>
+          <p>Add a spreadsheet and get quizzed on what is really in it.</p>
+        </a>
+        <div class="work soon">
+          <span class="frame"><canvas width="960" height="720" data-art="band" aria-hidden="true"></canvas></span>
+          <div class="meta"><h3>Aleatoric or Epistemic</h3><span class="tag">In progress</span></div>
+          <p>Two kinds of not knowing, in thirty seconds.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="news">
     <div class="wrap">
-      <div class="label"><span class="n">[01]</span><span class="t">News</span></div>
+      <div class="label"><span class="n">[02]</span><span class="t">News</span></div>
       <h2>What we are working on, now.</h2>
       <div class="news">
+        <div class="item">
+          <div class="d">Dec 2026</div>
+          <div>
+            <p>Launched a set of <strong>AI uncertainty tools</strong>, open for anyone to use in <a href="#works" style="text-decoration:underline;text-underline-offset:4px">Works</a>.</p>
+            <p class="ttl">The Calibration Game, Do You Know Your Data, the Uncertainty Dial and the Uncertainty Label</p>
+          </div>
+        </div>
         <div class="item">
           <div class="d">Sep 2026</div>
           <div>
             <p>Paper accepted as a <strong>poster</strong> at the <strong>MusIML Workshop at NeurIPS 2026</strong>.</p>
             <p class="ttl">A null result on golden-ratio signatures in the vibrations of quasicrystal approximants, computed with machine-learned interatomic potentials</p>
+            <p class="ttl"><a class="openwork" href="works/five-atoms.html" style="text-decoration:underline;text-underline-offset:4px">Explore the interactive version →</a></p>
           </div>
         </div>
         <div class="item">
@@ -239,7 +304,7 @@ header{transition:border-color .9s ease}
 
   <section id="contact">
     <div class="wrap">
-      <div class="label"><span class="n">[02]</span><span class="t">Get in touch</span></div>
+      <div class="label"><span class="n">[03]</span><span class="t">Get in touch</span></div>
       <h2>Currently live. New work follows.</h2>
       <div class="prose">
         <p>For research collaborations, consulting enquiries, or anything else, please get in touch directly.</p>
@@ -309,6 +374,102 @@ header{transition:border-color .9s ease}
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
+})();
+</script>
+<script>
+/* Works covers. Each is drawn in code, starts as a finished still, then drifts slowly. */
+(function(){
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gauss = r => (r() + r() + r() + r() - 2) / 1.2;
+const ART = {
+  cal:  {seed:7,  pal:['#2f6bff','#8fd3ff','#ffffff','#ff7a59'], n:1700,
+         start:r=>{const t=r(),o=gauss(r)*.16*(1.15-t);return[t+o,1-t+o]},
+         ang:(x,y,t=0)=>-Math.PI/4+1.3*Math.sin((x+y-1)*9+t*.35)+.5*Math.sin(x*11-y*7-t*.5)},
+  dial: {seed:21, pal:['#b5179e','#ff5d8f','#ff9e00','#ffe8a3'], n:1700,
+         start:r=>{const a=Math.PI*(1+r()),d=.16+.3*Math.sqrt(r());return[.5+d*Math.cos(a)*1.25,.78+d*Math.sin(a)*1.5]},
+         ang:(x,y,t=0)=>Math.atan2(y-.78,(x-.5)*.8)+Math.PI/2+.35*Math.sin(Math.hypot(x-.5,y-.78)*26-t*.7)},
+  label:{seed:33, pal:['#12b886','#63e6be','#d3f9d8','#ffffff'], n:1700,
+         start:r=>{const row=Math.floor(r()*6);return[r()*(.35+.6*((row*37)%10)/10),.14+row*.145+gauss(r)*.022]},
+         ang:(x,y,t=0)=>.5*Math.sin(y*40+x*5+t*.6)+.25*Math.sin(x*17-t*.4)},
+  data: {seed:59, pal:['#ffd43b','#ff922b','#fff3bf','#74c0fc'], n:1700,
+         start:r=>{const col=Math.floor(r()*9);return[.08+col*.105+gauss(r)*.012,r()*(.3+.65*((col*53)%10)/10)]},
+         ang:(x,y,t=0)=>Math.PI/2+.45*Math.sin(x*38+y*6+t*.6)+.2*Math.sin(y*15-t*.4)},
+  band: {seed:48, pal:['#868e96','#ced4da','#f1f3f5','#ffffff'], n:1500,
+         start:r=>{const x=r();return[x,.5+.22*Math.sin(x*5.5)+gauss(r)*(.02+.24*x*x)]},
+         ang:(x,y,t=0)=>Math.atan(1.2*Math.cos(x*5.5))*.75+(y-.5-.22*Math.sin(x*5.5))*2.2*x+.18*Math.sin(x*9+y*6+t*.6)}
+};
+function paint(c){
+  const a=ART[c.dataset.art], g=c.getContext('2d'), W=c.width, H=c.height, r=rng(a.seed);
+  g.fillStyle='#0b0b0c'; g.fillRect(0,0,W,H);
+  g.lineWidth=1.1; g.lineCap='round'; g.globalCompositeOperation='lighter';
+  for(let i=0;i<a.n;i++){
+    let [x,y]=a.start(r);
+    g.strokeStyle=a.pal[Math.floor(r()*a.pal.length)]; g.globalAlpha=.10+r()*.22;
+    g.beginPath(); g.moveTo(x*W,y*H);
+    const steps=30+Math.floor(r()*50);
+    for(let s=0;s<steps;s++){const t=a.ang(x,y); x+=Math.cos(t)*.0045; y+=Math.sin(t)*.0045*(W/H); g.lineTo(x*W,y*H);}
+    g.stroke();
+  }
+  g.globalAlpha=1; g.globalCompositeOperation='source-over';
+}
+document.querySelectorAll('canvas[data-art]').forEach(paint);
+const live=[];
+function spawn(a,r){const [x,y]=a.start(r);return{x,y,life:70+Math.floor(r()*160),col:a.pal[Math.floor(r()*a.pal.length)],al:.22+r()*.38}}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const seen=new IntersectionObserver(es=>es.forEach(e=>{const L=live.find(l=>l.c===e.target); if(L) L.on=e.isIntersecting;}));
+  document.querySelectorAll('canvas[data-art]').forEach(c=>{
+    const a=ART[c.dataset.art], r=rng(a.seed+100);
+    live.push({c,a,r,g:c.getContext('2d'),on:true,ps:Array.from({length:1300},()=>spawn(a,r))});
+    seen.observe(c);
+  });
+  let last=0;
+  (function frame(now){
+    const dt=Math.min(3,((now-last)||16.7)/16.7); last=now; const t=now/1000;
+    for(const L of live){
+      if(!L.on) continue;
+      const g=L.g, W=L.c.width, H=L.c.height, a=L.a, step=.0021*dt;
+      g.globalCompositeOperation='destination-out'; g.globalAlpha=1; g.fillStyle='rgba(0,0,0,.028)'; g.fillRect(0,0,W,H);
+      g.globalCompositeOperation='lighter'; g.lineWidth=1.3; g.lineCap='round';
+      for(let i=0;i<L.ps.length;i++){
+        const p=L.ps[i], th=a.ang(p.x,p.y,t);
+        g.beginPath(); g.moveTo(p.x*W,p.y*H);
+        p.x+=Math.cos(th)*step; p.y+=Math.sin(th)*step*(W/H);
+        g.lineTo(p.x*W,p.y*H); g.strokeStyle=p.col; g.globalAlpha=p.al; g.stroke();
+        p.life-=dt;
+        if(p.life<=0||p.x<-.05||p.x>1.05||p.y<-.05||p.y>1.05) L.ps[i]=spawn(a,L.r);
+      }
+    }
+    requestAnimationFrame(frame);
+  })(0);
+}
+
+})();
+</script>
+<script>
+/* Cover for Five Atoms Hum Alone. A drawn Penrose pattern, not the real atomic positions. */
+(function(){
+  const c=document.getElementById('atoms'),g=c.getContext('2d'),W=c.width,H=c.height,S=62,G=[.21,-.33,.17,.12,-.17],
+        E=[0,1,2,3,4].map(j=>[Math.cos(j*2*Math.PI/5),Math.sin(j*2*Math.PI/5)]),V=new Map(),T=[];
+  for(let r=0;r<5;r++)for(let s=r+1;s<5;s++)for(let a=-8;a<=8;a++)for(let b=-8;b<=8;b++){
+    const D=E[r][0]*E[s][1]-E[r][1]*E[s][0],p=a-G[r],q=b-G[s],x=(p*E[s][1]-q*E[r][1])/D,y=(q*E[r][0]-p*E[s][0])/D;
+    if(Math.hypot(x,y)>7)continue;
+    const K=E.map((v,j)=>j===r?a:j===s?b:Math.ceil(x*v[0]+y*v[1]+G[j]));
+    T.push([[0,0],[1,0],[1,1],[0,1]].map(([i,k])=>{const L=K.slice();L[r]+=i;L[s]+=k;const id=L.join();
+      if(!V.has(id))V.set(id,{x:L.reduce((t,n,j)=>t+n*E[j][0],0),y:L.reduce((t,n,j)=>t+n*E[j][1],0)});return V.get(id)}));
+  }
+  const P=[...V.values()],near=(x,y)=>P.slice().sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));
+  near(1.6,-.9).slice(0,5).forEach((p,i)=>{p.on=1;p.a=i*2.1;p.f=i*1.3});
+  function draw(t){
+    g.setTransform(1,0,0,1,0,0);g.fillStyle='#142a8f';g.fillRect(0,0,W,H);g.translate(W/2,H/2);
+    for(const p of P){const m=p.on?Math.sin(t*4.2+p.f)*17:0;p.X=p.x*S+Math.cos(p.a||0)*m;p.Y=p.y*S+Math.sin(p.a||0)*m}
+    g.strokeStyle='#3f57c4';g.lineWidth=1.8;g.beginPath();
+    for(const q of T){g.moveTo(q[0].X,q[0].Y);for(let i=1;i<4;i++)g.lineTo(q[i].X,q[i].Y);g.closePath()}g.stroke();
+    for(const o of [0,1]){const R=o?17:7;g.fillStyle=o?'#ff9a82':'#6f86e6';g.beginPath();for(const p of P)if(!!p.on===!!o){g.moveTo(p.X+R,p.Y);g.arc(p.X,p.Y,R,0,7)}g.fill()}
+  }
+  draw(.4);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  let on=true;const io=new IntersectionObserver(e=>on=e[0].isIntersecting);io.observe(c);
+  (function f(n){if(on)draw(.4+n/1000);requestAnimationFrame(f)})(0);
 })();
 </script>
 <style>

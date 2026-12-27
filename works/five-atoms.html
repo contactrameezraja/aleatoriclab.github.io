@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five atoms hum alone · Aleatoric Lab</title>
+<meta name="claude:search" content="An interactive data art story about how atoms vibrate in a quasicrystal-like alloy compared with an ordinary crystal. Readers switch vibrations, tap a radial petal chart of how many atoms take part, and drag a simulation box to reach golden ratio energies. Cobalt blue ground with coral and yellow marks. A D3 and canvas scrollytelling visualisation of phonon localisation.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#142a8f;--deep:#0d1d6b;--ink:#f3f5ff;--soft:#c6d0fb;--line:#4a62cf;--still:#6f86e6;--w:#ff9a82;--x:#ffe48f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+section{padding:clamp(40px,6vw,84px) max(5vw,16px,(100% - 1120px)/2)}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin-block:0 .4em}
+h1{font-size:clamp(36px,6vw,54px)}h2{font-size:clamp(30px,4.6vw,44px)}
+p{max-width:64ch;margin-block:0 1em}.note{color:var(--soft);font-size:15px}
+.txt{max-width:1120px}.deep{background:var(--deep)}
+button{font:600 15px Figtree,system-ui,sans-serif;color:var(--ink);background:none;border:1.5px solid var(--still);border-radius:99px;min-height:44px;padding:8px 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--x);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+svg{display:block;width:100%;overflow:visible}svg text{font-family:Figtree,system-ui,sans-serif;fill:var(--ink)}
+b.w{color:var(--w)}b.x{color:var(--x)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style>header.top svg{width:22px;flex:none}header.top{display:flex;align-items:center;padding:18px max(5vw,16px);font-family:Inter,Figtree,sans-serif;font-size:16px}</style>
+<style>.top a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:12px;font-weight:400}.top a.tool{font-size:13px;margin-left:auto}.top a.tool:hover{text-decoration:underline;text-underline-offset:5px}</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23fff'/%3E%3Crect x='3' y='3' width='58' height='58' fill='none' stroke='%23000' stroke-width='5'/%3E%3Crect x='37' y='37' width='24' height='24' fill='%23000'/%3E%3C/svg%3E">
+</head><body>
+<header class="top">
+  <a href="../index.html" aria-label="Aleatoric Lab home"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" fill="none" stroke="currentColor" stroke-width="5"/><rect x="37" y="37" width="24" height="24" fill="currentColor"/></svg><span>Aleatoric Lab</span></a>
+  <a class="tool" href="../index.html#works">&larr; All works</a>
+</header>
+
+<style>
+#hero{padding-top:clamp(24px,4vw,56px)}
+.dishes{display:grid;grid-template-columns:1.61fr 1fr;gap:clamp(8px,3vw,48px);align-items:end;margin-block:20px}
+.dishes canvas{display:block;width:100%;aspect-ratio:1}
+.big{font:600 clamp(40px,8vw,84px)/1 Fraunces,Georgia,serif;display:block}
+figure{margin:0}figcaption{margin-top:10px;line-height:1.35}
+</style>
+<section id="hero">
+<h1>Five atoms hum alone</h1>
+<p>Everything solid is quietly shaking. In an ordinary crystal most of the atoms shake together. In a close relative of a quasicrystal, an alloy whose pattern almost refuses to repeat, some vibrations belong to only a handful.</p>
+<div class="row" id="modes" role="group" aria-label="Choose a vibration"></div>
+<div class="dishes">
+<figure><canvas id="cw" role="img" aria-label="265 dots in a Penrose style pattern, with the vibrating ones in coral"></canvas><figcaption><span class="big" id="nw" style="color:var(--w)"></span><span id="tw"></span></figcaption></figure>
+<figure><canvas id="cx" role="img" aria-label="102 dots in a regular lattice, with the vibrating ones in yellow"></canvas><figcaption><span class="big" id="nx" style="color:var(--x)"></span><span id="tx"></span></figcaption></figure>
+</div>
+<p id="say" aria-live="polite"></p>
+<div class="row"><button id="pause" aria-pressed="false">Pause motion</button></div>
+<p class="note" style="margin-top:16px">The counts come from the simulation. They are effective counts, since every atom moves a little. Where each dot sits, which ones move and how far are illustrative.</p>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.petal{transition:opacity .25s}.sec{cursor:pointer}
+#read{border-top:1.5px solid var(--still);padding-top:16px;min-height:150px}#read h3{font:600 24px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}#read p{margin-bottom:6px}
+</style>
+<section id="flower" class="deep">
+<h2>One stays sociable, the other goes quiet early</h2>
+<div class="two">
+<svg id="petals" aria-label="Radial chart of the share of atoms taking part, by energy window"></svg>
+<div>
+<p>Each slice is a band of vibration energy. A long petal means the average vibration is shared by many atoms. The dot marks the loneliest vibration in that band.</p>
+<p>The <b class="w">quasicrystal relative</b> collapses from about 4 meV. The <b class="x">ordinary crystal</b> stays sociable until much higher, and only thins out properly above 40 meV.</p>
+<div id="read" aria-live="polite"></div>
+<p class="note">Tap a slice to read it. Dotted stubs are gaps. The crystal has no vibrations below 6.2 meV, and I have not plotted the quasicrystal relative above 20 meV.</p>
+</div></div>
+</section>
+
+<style>
+#len{width:100%;height:44px;accent-color:var(--w);margin:0}
+#box output{font:600 clamp(26px,4vw,38px)/1.15 Fraunces,Georgia,serif;display:block;margin-bottom:6px}
+</style>
+<section id="box">
+<h2>To hear the golden ratio, you need a bigger box</h2>
+<p>In 2024 an experiment on a different quasicrystal, Al-Pd-Mn, found gaps in its vibrations spaced by the golden ratio, 1.618. I went looking for the same ladder. A simulated box is like a guitar string, so a short one cannot play a low note. Mine obeyed one simple rule. Double the length and the lowest note halves.</p>
+<label for="len">Drag to stretch the box</label>
+<input type="range" id="len" min="0" max="1000" value="382">
+<output id="out" for="len"></output>
+<p id="out2"></p>
+<svg id="arcs" aria-label="Nested arcs showing seven simulated boxes and the box lengths needed for each golden ratio rung"></svg>
+<p class="note" style="margin-top:16px">Solid arcs are the seven boxes I simulated. Dashed arcs are the lengths needed to reach each rung, using floor energy = 175.5 / length. Lengths are on a square root scale.</p>
+<p>My longest box, 236 Å, got low enough for the top three rungs. Being low enough is not the same as finding them. When I tested the mode positions in three of the earlier boxes for golden ratio spacing, they looked no different from chance.</p>
+</section>
+
+<style>
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,3vw,40px);margin-block:28px}
+.ctl canvas{width:100%;display:block}.ctl strong{font:600 clamp(28px,5vw,46px)/1.1 Fraunces,Georgia,serif;display:block}
+.ctl span{font-size:15px;line-height:1.35;display:block}
+</style>
+<section id="control" class="deep">
+<h2>Then my own control caught me out</h2>
+<p>The quasicrystal relative carried 2.7 times more low energy vibration than a simpler alloy in a matching box. It was tempting to credit its intricate pattern. So I kept the simple structure and changed only its recipe of atoms.</p>
+<div class="ctl" id="ctl"></div>
+<p>The simple structure jumped to match. The pattern alone could not take the credit. The swap also brought disorder and strain, so three suspects remain and I cannot yet separate them.</p>
+<p class="note">Each dot is one part in 10,000 of the vibrational spectrum lying below 6 meV.</p>
+</section>
+
+<section id="about">
+<h2>What is measured and what is drawn</h2>
+<p>The quasicrystal relative is the W phase of Al-Co-Ni, 265 atoms per cell. The ordinary crystal is Al₁₃Co₄, 102 atoms per cell. Both were simulated with MACE, a machine-learned model of the forces between atoms.</p>
+<p>The two differ in chemistry as well as in pattern. The first has nickel and the second does not. In the 6 to 10 meV band the loneliest vibration takes in 2 per cent of the cell in one and 69 per cent in the other, a factor of 35.</p>
+<p>The simulation numbers all come from that work, and the golden ratio energies come from the experiment credited below. The Penrose pattern at the top is a drawing, not the atomic positions.</p>
+<p class="note">Research by Rameez Raja, MSc dissertation, University of Warwick, 2026. The golden ratio experiment is Matsuura et al., Physical Review Letters 133, 136101 (2024).</p>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), C={w:'#ff9a82',x:'#ffe48f',still:'#6f86e6',line:'#3a52bd'};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- 1. the two dishes ---------- */
+// Effective atoms = participation ratio x atoms in the cell
+const MODES=[
+ {b:'The loneliest',w:5.3,x:71,s:'The least shared vibration between 6 and 10 meV, the lowest band where both materials vibrate.'},
+ {b:'The average',w:58,x:81,s:'The average vibration between 6 and 10 meV.'},
+ {b:'The deepest',w:227,x:89,s:'The lowest vibration calculated in each, 2.6 meV and 6.2 meV. These behave like sound waves, and nearly everyone joins in.'}];
+let mode=0,paused=calm;
+// Penrose vertices by de Bruijn's pentagrid
+function penrose(n){
+ const g=[.21,-.33,.17,.12,-.17],e=d3.range(5).map(j=>[Math.cos(j*2*Math.PI/5),Math.sin(j*2*Math.PI/5)]),V=new Map(),T=[];
+ for(let r=0;r<5;r++)for(let s=r+1;s<5;s++)for(let a=-9;a<=9;a++)for(let b=-9;b<=9;b++){
+  const D=e[r][0]*e[s][1]-e[r][1]*e[s][0],p=a-g[r],q=b-g[s],x=(p*e[s][1]-q*e[r][1])/D,y=(q*e[r][0]-p*e[s][0])/D;
+  const K=e.map((v,j)=>j===r?a:j===s?b:Math.ceil(x*v[0]+y*v[1]+g[j]));
+  T.push([[0,0],[1,0],[1,1],[0,1]].map(([i,k])=>{const L=K.slice();L[r]+=i;L[s]+=k;const id=L.join();
+   if(!V.has(id))V.set(id,{x:d3.sum(L,(c,j)=>c*e[j][0]),y:d3.sum(L,(c,j)=>c*e[j][1])});return V.get(id)}));
+ }
+ return clip([...V.values()],T,n);
+}
+function lattice(n){
+ const V=new Map(),T=[],at=(i,j)=>{const id=i+','+j;if(!V.has(id))V.set(id,{x:i+(j&1?.5:0),y:j*.82});return V.get(id)};
+ for(let i=-9;i<9;i++)for(let j=-9;j<9;j++)T.push([at(i,j),at(i+1,j),at(i+1+(j&1?1:0)-(j&1?0:0),j+1),at(i+(j&1?1:0),j+1)]);
+ return clip([...V.values()],T,n);
+}
+function clip(P,T,n){
+ const cx=d3.mean(P,p=>p.x),cy=d3.mean(P,p=>p.y);P.forEach(p=>{p.x-=cx;p.y-=cy});
+ P.sort((a,b)=>Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y));P=P.slice(0,n);
+ const R=Math.hypot(P[n-1].x,P[n-1].y),S=new Set(P);P.forEach(p=>{p.x/=R;p.y/=R});
+ return{P,T:T.filter(t=>t.every(p=>S.has(p)))};
+}
+const D=[{c:$('cw'),k:'w',N:265,...penrose(265)},{c:$('cx'),k:'x',N:102,...lattice(102)}];
+function choose(d){
+ const n=Math.round(MODES[mode][d.k]),rnd=d3.randomLcg(.37);
+ const o=n<d.N*.3?{x:.28,y:-.24}:null;
+ const order=d.P.map(p=>[o?Math.hypot(p.x-o.x,p.y-o.y):rnd(),p]).sort((a,b)=>a[0]-b[0]);
+ order.forEach(([,p],i)=>{p.on=i<n;p.a=rnd()*6.28;p.f=rnd()*6.28});d.local=!!o;
+}
+function draw(d,t){
+ const w=d.c.clientWidth,r=Math.min(devicePixelRatio||1,2);if(!w)return;
+ if(d.c.width!==Math.round(w*r))d.c.width=d.c.height=Math.round(w*r);
+ const g=d.c.getContext('2d'),s=w*.455,dot=Math.max(1.9,w/(d.k==='w'?150:93)),A=w/(d.k==='w'?46:29);
+ g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,w);g.translate(w/2,w/2);
+ for(const p of d.P){
+  let u=0,v=0;
+  if(p.on){if(d.local){const m=Math.sin(t*5+p.f)*A;u=Math.cos(p.a)*m;v=Math.sin(p.a)*m}
+   else{const m=Math.sin(t*2.4-(p.x*.8+p.y*.6)*5)*A*.8;u=m*.8;v=m*.6}}
+  p.X=p.x*s+u;p.Y=p.y*s+v;
+ }
+ g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();
+ for(const q of d.T){g.moveTo(q[0].X,q[0].Y);for(let i=1;i<4;i++)g.lineTo(q[i].X,q[i].Y);g.closePath()}g.stroke();
+ for(const on of[false,true]){g.fillStyle=on?C[d.k]:C.still;g.beginPath();
+  for(const p of d.P)if(p.on===on){const R=on?dot*1.45:dot;g.moveTo(p.X+R,p.Y);g.arc(p.X,p.Y,R,0,7)}g.fill()}
+ if(d.local){g.strokeStyle=C[d.k];g.lineWidth=1.2;for(const p of d.P)if(p.on){g.beginPath();g.arc(p.x*s,p.y*s,A*1.25,0,7);g.globalAlpha=MODES[mode][d.k]<10?.75:0;g.stroke()}g.globalAlpha=1}
+}
+let T0=.35,last=0,seen=true;
+const paint=()=>D.forEach(d=>draw(d,T0));
+function loop(n){if(!paused&&seen){T0+=Math.min(.05,(n-last)/1000);paint()}last=n;requestAnimationFrame(loop)}
+function setMode(i){mode=i;D.forEach(choose);const m=MODES[i];
+ $('nw').textContent=Math.round(m.w);$('nx').textContent=m.x;
+ $('tw').textContent='of 265 atoms in the quasicrystal relative';$('tx').textContent='of 102 in the ordinary crystal';$('say').textContent=m.s;
+ [...$('modes').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));paint()}
+MODES.forEach((m,i)=>{const b=document.createElement('button');b.id='mode'+i;b.textContent=m.b;b.onclick=()=>setMode(i);$('modes').append(b)});
+const label=()=>{$('pause').textContent=paused?'Play motion':'Pause motion';$('pause').setAttribute('aria-pressed',paused)};
+$('pause').onclick=()=>{paused=!paused;label()};label();setMode(0);
+const io=new IntersectionObserver(e=>seen=e[0].isIntersecting);io.observe(document.querySelector('.dishes'));
+requestAnimationFrame(loop);
+
+/* ---------- 2. petals: mean and minimum participation ratio per window ---------- */
+const BANDS=[
+ {n:'4 to 6',w:[.258,.014],x:null},{n:'6 to 10',w:[.218,.020],x:[.796,.693]},{n:'10 to 20',w:[.434,null],x:[.585,.353]},
+ {n:'20 to 30',w:null,x:[.595,.325]},{n:'30 to 40',w:null,x:[.524,.162]},{n:'40 to 60',w:null,x:[.312,.094]}];
+let pick=1;
+function petals(){
+ const W=$('petals').clientWidth,S=Math.min(W,600),R=S/2-34,r0=R*.13,y=d3.scaleLinear([0,1],[r0,R]),step=2*Math.PI/BANDS.length;
+ const v=d3.select('#petals').attr('viewBox',`0 0 ${W} ${S}`).attr('height',S);v.selectAll('*').remove();
+ const g=v.append('g').attr('transform',`translate(${W/2},${S/2})`);
+ [.25,.5,.75,1].forEach(k=>g.append('circle').attr('r',y(k)).attr('fill','none').attr('stroke',C.line).attr('stroke-dasharray',k<1?'2 5':null));
+ const petal=(a,half,m)=>{const L=y(m),mid=r0+(L-r0)*.62,p=(r,t)=>[r*Math.sin(t),-r*Math.cos(t)].map(n=>n.toFixed(2)).join();
+  return`M${p(r0,a)}C${p(r0+(mid-r0)*.45,a-half*1.1)} ${p(mid,a-half*1.15)} ${p(L,a)}C${p(mid,a+half*1.15)} ${p(r0+(mid-r0)*.45,a+half*1.1)} ${p(r0,a)}Z`};
+ BANDS.forEach((b,i)=>{
+  const a=i*step+step/2,s=g.append('g').attr('class','sec').attr('tabindex',0).attr('role','button').attr('aria-label',b.n+' meV').attr('id','band'+i);
+  s.append('path').attr('d',d3.arc()({innerRadius:0,outerRadius:R+30,startAngle:a-step/2,endAngle:a+step/2})).attr('fill',i===pick?'#1b339f':'transparent');
+  [['w',-1],['x',1]].forEach(([k,sg])=>{const at=a+sg*step*.23,q=(r)=>[r*Math.sin(at),-r*Math.cos(at)];
+   if(!b[k]){const[x0,y0]=q(r0+6),[x1,y1]=q(y(.2));s.append('line').attr('x1',x0).attr('y1',y0).attr('x2',x1).attr('y2',y1).attr('stroke',C[k]).attr('stroke-dasharray','1 5').attr('stroke-linecap','round').attr('stroke-width',2).attr('opacity',.6);return}
+   const[m,lo]=b[k];
+   [1,.66,.33].forEach((f,j)=>s.append('path').attr('class','petal').attr('d',petal(at,step*.36*f,m)).attr('fill',C[k]).attr('fill-opacity',.22+j*.1).attr('stroke',j?'none':C[k]).attr('stroke-width',1.5));
+   if(lo!=null){const[x,yy]=q(y(lo));s.append('circle').attr('cx',x).attr('cy',yy).attr('r',5.5).attr('fill',C[k]).attr('stroke','#0d1d6b').attr('stroke-width',2)}
+  });
+  s.append('text').attr('x',(R+17)*Math.sin(a)).attr('y',-(R+17)*Math.cos(a)).attr('dy','.35em').attr('text-anchor','middle').attr('font-size',14).attr('font-weight',i===pick?600:400).text(b.n);
+  const go=()=>{pick=i;petals();$('band'+i).focus({preventScroll:true})};
+  s.on('click',go).on('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}).on('pointerenter',e=>{if(e.pointerType==='mouse'&&pick!==i){pick=i;petals()}});
+ });
+ g.append('text').attr('text-anchor','middle').attr('dy','.35em').attr('font-size',14).text('meV');
+ [.5,1].forEach(k=>g.append('text').attr('y',-y(k)).attr('dy',k<1?'.35em':'1.2em').attr('text-anchor','middle').attr('font-size',13).attr('stroke','#0d1d6b').attr('stroke-width',5).attr('paint-order','stroke').style('fill','#c6d0fb').attr('pointer-events','none').text(k*100+'%'));
+ const b=BANDS[pick],line=(k,N,name)=>b[k]?`<p><b class="${k}">${name}</b> ${Math.round(b[k][0]*N)} of ${N} atoms on average${b[k][1]!=null?`, and only ${Math.round(b[k][1]*N)} in the loneliest`:''}.</p>`:`<p><b class="${k}">${name}</b> ${k==='x'?'has no vibrations here':'is not plotted here'}.</p>`;
+ $('read').innerHTML=`<h3>${b.n} meV</h3>`+line('w',265,'Quasicrystal relative')+line('x',102,'Ordinary crystal');
+}
+
+/* ---------- 3. arcs ---------- */
+const K=175.5,RUNS=[24.1,36.2,48.3,96.5,118.1,121.3,236.1],RUNGS=[2.15,1.33,.82,.51,.31,.12];
+const Ls=d3.scalePow([0,1000],[20,1500]).exponent(2);
+function arcs(){
+ const L=Ls(+$('len').value),W=$('arcs').clientWidth,M=Math.min(W,1000),x=d3.scaleSqrt([0,1500],[0,M]),H=M/2+8,off=(W-M)/2;
+ const v=d3.select('#arcs').attr('viewBox',`0 0 ${W} ${H+50}`).attr('height',H+50);v.selectAll('*').remove();
+ const g=v.append('g').attr('transform',`translate(${off},${H})`),a=l=>{const r=x(l)/2;return`M0,0A${r},${r} 0 0 1 ${2*r},0`};
+ g.append('path').attr('d',a(L)+'Z').attr('fill',C.w).attr('fill-opacity',.22).attr('stroke',C.w).attr('stroke-width',3);
+ g.append('line').attr('x2',M).attr('stroke',C.still);
+ RUNS.forEach(l=>g.append('path').attr('d',a(l)).attr('fill','none').attr('stroke','#f3f5ff').attr('stroke-width',1.6));
+ RUNGS.forEach((e,i)=>{const l=K/e,hit=L>=l;
+  g.append('path').attr('d',a(l)).attr('fill','none').attr('stroke',C.x).attr('stroke-width',hit?2.4:1.5).attr('stroke-dasharray','3 6').attr('opacity',hit?1:.75);
+  g.append('circle').attr('cx',x(l)).attr('r',5).attr('fill',hit?C.x:'#142a8f').attr('stroke',C.x).attr('stroke-width',2);
+  g.append('text').attr('x',x(l)).attr('y',i%2?42:23).attr('text-anchor',i===5?'end':'middle').attr('font-size',14).attr('font-weight',hit?600:400).text(i===5?e+' meV':e)});
+ const n=RUNGS.filter(e=>L>=K/e).length;
+ $('out').textContent=`${Math.round(L)} Å long, lowest note ${(K/L).toFixed(2)} meV`;
+ $('out2').textContent=(n?`Low enough for ${n===6?'all six rungs':n===1?'the top rung':'the top '+['','','two','three','four','five'][n]+' rungs'} of the golden ladder.`:'Too short to reach any rung of the golden ladder.')+(L>236.1?' Longer than anything I simulated.':'');
+}
+$('len').oninput=arcs;
+
+/* ---------- 4. control: share of spectrum below 6 meV, per cent ---------- */
+const CTL=[['Simple structure, own recipe',.199,'#9fb4ff'],['Simple structure, swapped recipe',.534,'#f3f5ff'],['Quasicrystal relative',.531,C.w]];
+$('ctl').innerHTML=CTL.map((c,i)=>`<figure><canvas id="c${i}" role="img" aria-label="${Math.round(c[1]*100)} dots"></canvas><figcaption><strong>${Math.round(c[1]*100)}</strong><span>${c[0]}</span></figcaption></figure>`).join('');
+function ctl(){CTL.forEach((c,i)=>{const e=$('c'+i),w=e.clientWidth,r=Math.min(devicePixelRatio||1,2);e.style.height=w+'px';e.width=e.height=w*r;
+ const g=e.getContext('2d');g.scale(r,r);g.fillStyle=c[2];
+ for(let k=0;k<Math.round(c[1]*100);k++){const q=w*.063*Math.sqrt(k+.5),t=k*2.399963;g.beginPath();g.arc(w/2+q*Math.cos(t),w/2+q*Math.sin(t),w*.036,0,7);g.fill()}})}
+let lw=0;const all=()=>{const w=document.body.clientWidth;if(w===lw)return;lw=w;petals();arcs();ctl();paint()};
+const ro=new ResizeObserver(all);ro.observe(document.body);all();
+}
+</script></body></html>

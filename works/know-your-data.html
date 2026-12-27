@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do You Know Your Data · Aleatoric Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* layout: one narrow column. A drop zone, then one question at a time, then a results sheet */
+:root{--bg:#ffffff;--ink:#0b0b0c;--muted:#6b6d72;--line:#d9dadd;--field:#f5f5f6;--good:#1f7a4d;--crit:#b3261e;--display:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);font-weight:300;font-size:16px;line-height:1.5}
+h1,h2,h3,p{margin:0}
+h1,h2{text-wrap:balance;font-weight:300}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+button,.btn{font:inherit;font-size:15px;font-weight:500;color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:2px;padding:10px 16px;cursor:pointer;display:inline-block}
+button:hover:not(:disabled),.btn:hover,button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+button:disabled{border-color:var(--line);color:var(--muted);cursor:not-allowed}
+button.quiet{border-color:var(--line);font-weight:300}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>.top a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:12px;font-weight:400}.top a.tool{font-size:13px;margin-left:auto}.top a.tool:hover{text-decoration:underline;text-underline-offset:5px}</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23fff'/%3E%3Crect x='3' y='3' width='58' height='58' fill='none' stroke='%23000' stroke-width='5'/%3E%3Crect x='37' y='37' width='24' height='24' fill='%23000'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line)}
+.top svg{flex:none}
+.top .tool{margin-left:auto}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px 64px}
+.intro{padding:40px 0 28px}
+.intro h1{font-size:clamp(30px,5vw,52px);line-height:1.08;letter-spacing:-.01em;max-width:16ch}
+.intro p{margin-top:16px;max-width:60ch;color:var(--muted);font-size:17px}
+</style>
+<header class="top">
+  <a href="../index.html" aria-label="Aleatoric Lab home"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" fill="none" stroke="currentColor" stroke-width="5"/><rect x="37" y="37" width="24" height="24" fill="currentColor"/></svg><span>Aleatoric Lab</span></a>
+  <a class="tool" href="../index.html#works">&larr; All works</a>
+</header>
+<div class="wrap">
+<section class="intro">
+  <h1>Do you know your own data?</h1>
+  <p>Add a spreadsheet and get up to ten questions about what is really in it. Answer each one, say how sure you are, and see how well you know the data you work with.</p>
+</section>
+
+<style>
+.drop{border:2px dashed var(--ink);padding:40px 24px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.drop.over{background:var(--field);border-style:solid}
+.drop h2{font-size:26px}
+.drop .or{color:var(--muted);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.promise{margin-top:18px;border:2px solid var(--ink);padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.promise p{font-size:15px;max-width:62ch}
+#error{margin-top:14px;color:var(--crit);font-size:15px}
+</style>
+<section id="start">
+  <div class="drop" id="drop">
+    <h2>Drop a CSV file here</h2>
+    <div class="row">
+      <label class="btn" for="file">Choose a file</label>
+      <button type="button" class="quiet" id="sample">Try it with sample data</button>
+    </div>
+    <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv" hidden>
+    <span class="or">Working in Excel or Google Sheets? Save the sheet as CSV first.</span>
+  </div>
+  <div class="promise">
+    <span class="mono">Your file stays with you</span>
+    <p>Everything is worked out inside this page on your own device. The file is never uploaded, stored or sent anywhere, and it is gone when you close the tab.</p>
+  </div>
+  <p id="error" role="alert" hidden></p>
+</section>
+
+<style>
+.card{border:2px solid var(--ink);padding:24px;display:flex;flex-direction:column;gap:22px}
+.bar{display:flex;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:8px solid var(--ink)}
+.bar span:last-child{overflow-wrap:anywhere;text-align:right}
+.dots{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.dots i{height:6px;border:1px solid var(--ink)}
+.dots i.on{background:var(--ink)}
+#statement{font-size:clamp(21px,3.2vw,28px);line-height:1.28;min-height:3.9em;text-wrap:balance;overflow-wrap:anywhere}
+.col{font-family:var(--mono);font-size:.82em;font-weight:500;background:var(--field);padding:1px 6px;border:1px solid var(--line)}
+.step{display:flex;flex-direction:column;gap:10px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.conf{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.conf button{padding:10px 0;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+@media (max-width:420px){.conf{grid-template-columns:repeat(3,1fr)}}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.go{display:flex;justify-content:flex-end}
+</style>
+<section class="card" id="play" hidden>
+  <div class="bar"><span class="mono" id="progress"></span><span class="mono" id="fname"></span></div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <p id="statement" aria-live="polite"></p>
+  <div class="step"><span class="mono">1 · True or false</span>
+    <div class="choices"><button type="button" id="b-true" aria-pressed="false">True</button><button type="button" id="b-false" aria-pressed="false">False</button></div>
+  </div>
+  <div class="step"><span class="mono">2 · How sure are you</span>
+    <div class="conf" id="conf"></div>
+    <div class="scale"><span>Coin flip</span><span>Certain</span></div>
+  </div>
+  <div class="go"><button type="button" id="next" disabled>Lock it in</button></div>
+</section>
+
+<style>
+#results{display:flex;flex-direction:column;gap:28px}
+.verdict{border:2px solid var(--ink);padding:24px;display:flex;flex-direction:column;gap:16px}
+.verdict h2{font-size:clamp(26px,4vw,38px);line-height:1.1}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-top:16px;border-top:8px solid var(--ink)}
+@media (max-width:480px){.nums{grid-template-columns:1fr}}
+.nums b{display:block;font-family:var(--mono);font-weight:500;font-size:26px;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:15px;max-width:62ch}
+.chart{display:flex;flex-direction:column;gap:10px}
+.chart svg{width:100%;height:auto;max-width:560px;display:block}
+.chart text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.item{display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start;overflow-wrap:anywhere}
+.item>div{min-width:0}
+.item .mark{font-family:var(--mono);font-weight:500}
+.item .mark.ok{color:var(--good)}.item .mark.no{color:var(--crit)}
+.item small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.item .c{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:3px}
+@media (max-width:480px){.item{grid-template-columns:28px 1fr}.item .c{grid-column:2}}
+</style>
+<section id="results" hidden>
+  <div class="verdict">
+    <span class="mono">Your result</span>
+    <h2 id="headline"></h2>
+    <p class="muted" id="explain"></p>
+    <div class="nums">
+      <div><span class="mono">You got right</span><b id="n-right"></b></div>
+      <div><span class="mono">You felt</span><b id="n-conf"></b></div>
+      <div><span class="mono">Gap</span><b id="n-gap"></b></div>
+    </div>
+    <div class="row" style="justify-content:flex-start"><button type="button" id="again">New questions on this file</button><button type="button" class="quiet" id="other">Use a different file</button></div>
+  </div>
+  <div class="chart">
+    <span class="mono">Your calibration curve</span>
+    <svg id="chart" viewBox="0 0 560 340" role="img" aria-label="Chart of how sure you said you were against how often you were right"></svg>
+    <p class="muted">Each dot is one confidence level you used. Dots on the line mean your confidence matched reality. Dots below the line mean you were too sure. Bigger dots hold more answers.</p>
+  </div>
+  <div>
+    <span class="mono">What is really in your file</span>
+    <div id="review"></div>
+  </div>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C = name => `<span class="col">${esc(name)}</span>`;
+const N = (x, d = 0) => Number(x).toLocaleString('en-GB', {maximumFractionDigits: d});
+const P = x => N(x, x < 10 ? 1 : 0) + '%';
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const LEVELS = [50, 60, 70, 80, 90, 100];
+const MISSING = new Set(['', 'na', 'n/a', '#n/a', 'nan', 'null', 'none', '-', '?']);
+const isMissing = v => v == null || MISSING.has(String(v).trim().toLowerCase());
+const toNum = v => { const s = String(v).trim().replace(/[,£$€%\s]/g, ''); return s === '' || isNaN(s) ? NaN : Number(s); };
+const DAY = 86400000;
+const fmtDate = t => new Date(t).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
+
+/* ---------- read the file and describe every column ---------- */
+function parseDates(vals) {
+  const iso = [], sl = [];
+  for (const v of vals) {
+    const s = String(v).trim(); let m;
+    if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) iso.push(Date.UTC(+m[1], m[2] - 1, +m[3]));
+    else if ((m = s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/))) sl.push([+m[1], +m[2], +m[3]]);
+  }
+  if (iso.length + sl.length < vals.length * 0.9) return null;
+  const monthFirst = sl.some(d => d[1] > 12);
+  return iso.concat(sl.map(d => monthFirst ? Date.UTC(d[2], d[0] - 1, d[1]) : Date.UTC(d[2], d[1] - 1, d[0]))).filter(isFinite);
+}
+function quant(s, q) { const p = (s.length - 1) * q, lo = Math.floor(p), hi = Math.ceil(p); return s[lo] + (s[hi] - s[lo]) * (p - lo); }
+
+function profile(rows, fields) {
+  const n = rows.length;
+  const cols = fields.map(name => {
+    const raw = rows.map(r => r[name]);
+    const present = raw.filter(v => !isMissing(v));
+    const c = {name, missing: n - present.length, missPct: 100 * (n - present.length) / n, present: present.length, type: 'text'};
+    const distinct = new Map();
+    present.forEach(v => distinct.set(v, (distinct.get(v) || 0) + 1));
+    c.distinct = distinct.size;
+    if (!present.length) { c.type = 'empty'; return c; }
+    const nums = present.map(toNum).filter(isFinite);
+    if (nums.length >= present.length * 0.9) {
+      c.type = 'number';
+      const s = nums.slice().sort((a, b) => a - b);
+      c.nums = raw.map(v => isMissing(v) ? NaN : toNum(v));
+      c.mean = s.reduce((a, b) => a + b, 0) / s.length; c.median = quant(s, .5);
+      c.q1 = quant(s, .25); c.q3 = quant(s, .75); c.min = s[0]; c.max = s[s.length - 1];
+      const iqr = c.q3 - c.q1, lo = c.q1 - 1.5 * iqr, hi = c.q3 + 1.5 * iqr;
+      c.outliers = iqr > 0 ? s.filter(v => v < lo || v > hi).length : 0;
+      c.neg = s.filter(v => v < 0).length;
+      c.skew = iqr > 0 ? (c.mean - c.median) / iqr : 0;
+      return c;
+    }
+    const dates = parseDates(present);
+    if (dates && dates.length) { c.type = 'date'; c.dmin = Math.min(...dates); c.dmax = Math.max(...dates); return c; }
+    let top = null, topN = 0; distinct.forEach((k, v) => { if (k > topN) { topN = k; top = v; } });
+    c.top = top; c.topPct = 100 * topN / n;
+    const norm = new Map();
+    distinct.forEach((k, v) => { const key = String(v).trim().toLowerCase().replace(/\s+/g, ' '); if (!norm.has(key)) norm.set(key, []); norm.get(key).push(v); });
+    c.variants = [...norm.values()].filter(g => g.length > 1);
+    return c;
+  });
+  const seen = new Set(); let dups = 0;
+  rows.forEach(r => { const k = JSON.stringify(fields.map(f => r[f])); if (seen.has(k)) dups++; else seen.add(k); });
+  const numeric = cols.filter(c => c.type === 'number' && c.distinct > 2).slice(0, 12), pairs = [];
+  for (let i = 0; i < numeric.length; i++) for (let j = i + 1; j < numeric.length; j++) {
+    const a = numeric[i].nums, b = numeric[j].nums; let k = 0, sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
+    for (let t = 0; t < n; t++) { const x = a[t], y = b[t]; if (isFinite(x) && isFinite(y)) { k++; sa += x; sb += y; saa += x * x; sbb += y * y; sab += x * y; } }
+    const den = Math.sqrt((k * saa - sa * sa) * (k * sbb - sb * sb));
+    if (k > 10 && den > 0) pairs.push({a: numeric[i].name, b: numeric[j].name, r: (k * sab - sa * sb) / den});
+  }
+  pairs.sort((p, q) => Math.abs(q.r) - Math.abs(p.r));
+  return {n, cols, dups, pairs};
+}
+
+/* ---------- turn the description into true or false statements ---------- */
+function nice(x, int) { if (x <= 0) return 0; const m = Math.pow(10, Math.floor(Math.log10(x))); const v = +(Math.round(x / m) * m).toPrecision(2); return int ? Math.max(1, Math.round(v)) : v; }
+function thr(v, wantTrue, o = {}) {
+  let T = nice(wantTrue ? v * 0.5 : v * 2, o.int);
+  if (o.max != null && T >= o.max) T = nice(v * 0.5, o.int);
+  if (T === v) T = o.int ? v - 1 : +(v * 0.8).toPrecision(2);
+  return {T, truth: v > T};
+}
+function questions(p) {
+  const out = [], q = (text, truth, reveal) => out.push({text, truth, reveal});
+  let flip = Math.random() < .5; const want = () => (flip = !flip);
+  const {n, cols} = p, nc = cols.length;
+  const idRe = /(^|[_\s-])(id|ref|code|key)$|^id([_\s-]|$)/i;
+  const nums = cols.filter(c => c.type === 'number' && !idRe.test(c.name)), cats = cols.filter(c => c.type === 'text'), dates = cols.filter(c => c.type === 'date');
+  const groups = cats.filter(c => c.distinct >= 2 && c.distinct <= Math.max(2, n * 0.5));
+
+  { const t = thr(n, want(), {int: true}); q(`This file has more than ${N(t.T)} rows.`, t.truth, `It has ${N(n)} rows and ${N(nc)} columns.`); }
+
+  const gaps = cols.filter(c => c.missing > 0).sort((a, b) => b.missing - a.missing);
+  if (gaps.length) {
+    const w = gaps[0];
+    if (w.missPct >= 1) { const t = thr(w.missPct, want(), {max: 100}); q(`More than ${P(t.T)} of rows are missing a value in ${C(w.name)}.`, t.truth, `${P(w.missPct)} are missing, which is ${N(w.missing)} of ${N(n)} rows. It is the emptiest column.`); }
+    else q(`${C(w.name)} has a value in every row.`, false, `${N(w.missing)} of ${N(n)} rows are missing a value there.`);
+    if (nc >= 4) q(`More than half of the columns have at least one missing value.`, gaps.length > nc / 2, `${N(gaps.length)} of ${N(nc)} columns ${gaps.length === 1 ? 'has' : 'have'} gaps. The emptiest ${gaps.length === 1 ? 'is' : 'are'} ${gaps.slice(0, 3).map(c => C(c.name)).join(', ')}.`);
+  } else q(`At least one cell in this file is empty.`, false, `Every cell has a value.`);
+
+  { const rev = p.dups ? `${N(p.dups)} ${p.dups === 1 ? 'row is an exact copy' : 'rows are exact copies'} of an earlier row.` : `There are no exact duplicate rows.`;
+    if (want()) q(`This file contains at least one exact duplicate row.`, p.dups > 0, rev); else q(`Every row in this file is different from every other row.`, p.dups === 0, rev); }
+
+  const skewed = nums.filter(c => c.distinct > 5 && c.mean !== c.median).sort((a, b) => Math.abs(b.skew) - Math.abs(a.skew))[0];
+  if (skewed) { const up = want(); q(`The average of ${C(skewed.name)} is ${up ? 'higher' : 'lower'} than its middle value (the median).`, up ? skewed.mean > skewed.median : skewed.mean < skewed.median,
+      `The average is ${N(skewed.mean, 2)} and the median is ${N(skewed.median, 2)}. A few ${skewed.mean > skewed.median ? 'large' : 'small'} values pull the average ${skewed.mean > skewed.median ? 'up' : 'down'}.`); }
+
+  const out1 = nums.filter(c => c.distinct > 5 && c !== skewed).sort((a, b) => b.outliers - a.outliers)[0] || nums.filter(c => c.distinct > 5)[0];
+  if (out1) { const rev = out1.outliers ? `${N(out1.outliers)} ${out1.outliers === 1 ? 'row sits' : 'rows sit'} far outside the usual range. The values run from ${N(out1.min, 2)} to ${N(out1.max, 2)}.` : `No values sit far outside the usual range, which runs from ${N(out1.min, 2)} to ${N(out1.max, 2)}.`;
+    if (out1.outliers >= 4) { const t = thr(out1.outliers, want(), {int: true}); q(`More than ${N(t.T)} rows have an extreme value in ${C(out1.name)}.`, t.truth, rev); }
+    else if (want()) q(`${C(out1.name)} has at least one extreme value.`, out1.outliers > 0, rev); else q(`${C(out1.name)} has no extreme values.`, out1.outliers === 0, rev); }
+
+  if (p.pairs.length >= 2 && Math.abs(p.pairs[0].r) - Math.abs(p.pairs[1].r) > .03) { const best = p.pairs[0], show = want() ? best : p.pairs[1];
+    q(`Of all the number columns, ${C(show.a)} and ${C(show.b)} are the two most closely related.`, show === best, `The closest pair is ${C(best.a)} and ${C(best.b)}, with a correlation of ${N(best.r, 2)}.`); }
+  else if (p.pairs.length === 1 && Math.abs(p.pairs[0].r) > .1) { const b = p.pairs[0], up = want(); q(`When ${C(b.a)} goes up, ${C(b.b)} tends to go ${up ? 'up' : 'down'}.`, up ? b.r > 0 : b.r < 0, `Their correlation is ${N(b.r, 2)}.`); }
+
+  const signed = nums.filter(c => c.neg > 0).sort((a, b) => b.neg - a.neg)[0] || nums.filter(c => c.distinct > 5 && c !== skewed && c !== out1)[0];
+  if (signed) { const rev = signed.neg ? `${N(signed.neg)} ${signed.neg === 1 ? 'row has' : 'rows have'} a negative value. The lowest is ${N(signed.min, 2)}.` : `It has no negative values. The lowest is ${N(signed.min, 2)}.`;
+    if (want()) q(`${C(signed.name)} contains at least one negative value.`, signed.neg > 0, rev); else q(`No value in ${C(signed.name)} is below zero.`, signed.neg === 0, rev); }
+
+  const d = dates.sort((a, b) => (b.dmax - b.dmin) - (a.dmax - a.dmin))[0];
+  if (d && d.dmax > d.dmin) { const span = d.dmax - d.dmin, w = want(), T = w ? d.dmax - Math.max(DAY, Math.round(span * .1 / DAY) * DAY) : d.dmax + Math.max(7 * DAY, Math.round(span * .1 / DAY) * DAY);
+    q(`The most recent date in ${C(d.name)} is after ${fmtDate(T)}.`, d.dmax > T, `The latest is ${fmtDate(d.dmax)} and the earliest is ${fmtDate(d.dmin)}.`); }
+
+  const many = groups.slice().sort((a, b) => b.distinct - a.distinct)[0];
+  if (many && many.distinct >= 4) { const t = thr(many.distinct, want(), {int: true}); q(`${C(many.name)} has more than ${N(t.T)} different values.`, t.truth, `It has ${N(many.distinct)} different values.`); }
+
+  const messy = cats.filter(c => c.variants.length).sort((a, b) => b.variants.length - a.variants.length)[0], tidy = groups.find(c => !c.variants.length && c !== many) || groups.find(c => !c.variants.length);
+  const sp = messy && tidy ? (want() ? messy : tidy) : (messy || tidy);
+  if (sp) { const has = sp.variants.length > 0, rev = has ? `Yes. For example ${sp.variants[0].slice(0, 3).map(v => '"' + esc(v) + '"').join(' and ')} are counted as different values. ${sp.variants.length > 1 ? N(sp.variants.length) + ' values have this problem.' : ''}` : `Every value is written one way, with no stray capitals or spaces.`;
+    if (want()) q(`${C(sp.name)} has the same value written in more than one way.`, has, rev); else q(`Every value in ${C(sp.name)} is written consistently.`, !has, rev); }
+
+  const share = groups.filter(c => c !== many && c !== sp)[0] || groups.filter(c => c !== sp)[0] || groups[0];
+  if (share && share.topPct >= 1 && share.topPct < 100) { const t = thr(share.topPct, want(), {max: 100}); q(`The most common value in ${C(share.name)} makes up more than ${P(t.T)} of rows.`, t.truth, `The most common value is "${esc(share.top)}", at ${P(share.topPct)} of rows.`); }
+
+  const id = cols.find(c => idRe.test(c.name) && c.present > 0 && c.distinct > c.present * .5);
+  if (id) { const rep = id.present - id.distinct, rev = rep ? `${N(rep)} ${rep === 1 ? 'value repeats' : 'values repeat'} one that appears earlier.` : `All ${N(id.distinct)} values are different.`;
+    if (want()) q(`Every value in ${C(id.name)} is unique.`, rep === 0, rev); else q(`${C(id.name)} contains at least one repeated value.`, rep > 0, rev); }
+
+  if (nc >= 5) { const flat = cols.filter(c => c.distinct <= 1); q(`At least one column holds the same value in every row, or is empty.`, flat.length > 0, flat.length ? `${flat.map(c => C(c.name)).slice(0, 3).join(', ')} never ${flat.length === 1 ? 'changes' : 'change'}.` : `Every column has at least two different values.`); }
+
+  return shuffle(out).slice(0, 10);
+}
+
+/* ---------- invented sample data ---------- */
+function sampleCSV() {
+  let s = 11; const r = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const g = () => (r() + r() + r() + r() - 2) * 1.73, pick = a => a[Math.floor(r() * a.length)];
+  const countries = ['UK', 'UK', 'UK', 'UK', 'uk', 'United Kingdom', 'Germany', 'Germany', 'germany', 'France', 'France', 'Netherlands', 'Spain', 'Ireland ', 'Ireland'];
+  const lines = ['order_id,order_date,country,channel,customer_age,items,basket_value,distance_km,delivery_days'];
+  for (let i = 0; i < 640; i++) {
+    const day = Date.UTC(2023, 0, 9) + Math.floor(r() * 1290) * DAY, dist = Math.round(20 + r() * r() * 900), items = 1 + Math.floor(r() * r() * 9);
+    let val = Math.exp(3.4 + .55 * g()) * (1 + items * .25); if (r() < .025) val = -val;
+    const row = [10000 + i, new Date(day).toISOString().slice(0, 10), pick(countries), pick(['web', 'web', 'web', 'app', 'app', 'store']), r() < .14 ? '' : Math.round(18 + r() * 52), items, val.toFixed(2), dist, Math.max(1, Math.round(1 + dist / 160 + g() * .8))].join(',');
+    lines.push(row); if (r() < .012) lines.push(row);
+  }
+  return lines.join('\n');
+}
+
+/* ---------- play ---------- */
+let prof = null, round = [], idx = 0, answers = [], pick = null, conf = null, fileName = '';
+$('conf').innerHTML = LEVELS.map(l => `<button type="button" data-c="${l}" aria-pressed="false">${l}%</button>`).join('');
+function fail(msg) { $('error').textContent = msg; $('error').hidden = false; }
+function load(text, name) {
+  $('error').hidden = true;
+  const res = Papa.parse(text, {header: true, skipEmptyLines: 'greedy'});
+  const fields = (res.meta.fields || []).filter(f => f !== '');
+  if (!fields.length || res.data.length < 5) return fail('That file needs a header row and at least five rows of data. Check that it is a CSV and try again.');
+  prof = profile(res.data, fields); fileName = name;
+  begin();
+}
+function begin() {
+  round = questions(prof);
+  if (round.length < 4) return fail('There was not enough in that file to ask good questions. Try one with more columns.');
+  idx = 0; answers = [];
+  $('fname').textContent = fileName;
+  $('start').hidden = true; $('results').hidden = true; $('play').hidden = false; show();
+}
+function show() {
+  pick = null; conf = null;
+  $('statement').innerHTML = round[idx].text;
+  $('progress').textContent = 'Question ' + (idx + 1) + ' of ' + round.length;
+  $('dots').innerHTML = round.map((_, i) => `<i class="${i <= idx ? 'on' : ''}"></i>`).join('');
+  $('next').textContent = idx === round.length - 1 ? 'See my results' : 'Lock it in';
+  sync();
+}
+function sync() {
+  $('b-true').setAttribute('aria-pressed', pick === true); $('b-false').setAttribute('aria-pressed', pick === false);
+  document.querySelectorAll('#conf button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.c === conf));
+  $('next').disabled = pick === null || conf === null;
+}
+$('b-true').addEventListener('click', () => { pick = true; sync(); });
+$('b-false').addEventListener('click', () => { pick = false; sync(); });
+document.querySelectorAll('#conf button').forEach(b => b.addEventListener('click', () => { conf = +b.dataset.c; sync(); }));
+$('next').addEventListener('click', () => { answers.push({q: round[idx], pick, conf, ok: pick === round[idx].truth}); idx++; if (idx < round.length) show(); else finish(); });
+$('again').addEventListener('click', () => { begin(); window.scrollTo(0, 0); });
+$('other').addEventListener('click', () => { prof = null; $('file').value = ''; $('results').hidden = true; $('start').hidden = false; window.scrollTo(0, 0); });
+
+function finish() {
+  const n = answers.length, right = answers.filter(a => a.ok).length, hit = Math.round(100 * right / n), felt = Math.round(answers.reduce((s, a) => s + a.conf, 0) / n), gap = felt - hit;
+  let head, text;
+  if (gap > 10) { head = 'You know this data less well than you think'; text = `You felt ${felt}% sure on average but ${hit}% of your answers were right. That gap is where surprises come from once a model is trained on this file.`; }
+  else if (gap < -10) { head = 'You know this data better than you think'; text = `You felt ${felt}% sure on average but ${hit}% of your answers were right. You can trust your instincts about this file more than you do.`; }
+  else { head = 'Your confidence matches what you know'; text = `You felt ${felt}% sure on average and ${hit}% of your answers were right. Your sense of this data is close to reality.`; }
+  $('headline').textContent = head;
+  $('explain').textContent = text + ` ${n} questions is a small sample, so try another round for a steadier picture.`;
+  $('n-right').textContent = hit + '%'; $('n-conf').textContent = felt + '%';
+  $('n-gap').textContent = (gap > 0 ? '+' : gap < 0 ? '−' : '') + Math.abs(gap) + ' pts';
+  drawChart();
+  $('review').innerHTML = answers.map(a => `<div class="item">
+      <span class="mark ${a.ok ? 'ok' : 'no'}" aria-label="${a.ok ? 'Right' : 'Wrong'}">${a.ok ? '✓' : '✗'}</span>
+      <div>${a.q.text}<small>${a.q.truth ? 'True' : 'False'}. ${a.q.reveal}</small></div>
+      <span class="c">You said ${a.pick ? 'true' : 'false'} at ${a.conf}%</span></div>`).join('');
+  $('play').hidden = true; $('results').hidden = false;
+  $('headline').scrollIntoView({block: 'center'});
+}
+function drawChart() {
+  const L = 56, R = 540, T = 20, B = 290, x = c => L + (c - 50) / 50 * (R - L), y = p => B - p / 100 * (B - T);
+  let s = '';
+  [0, 25, 50, 75, 100].forEach(p => { s += `<line x1="${L}" x2="${R}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 8}" y="${y(p) + 4}" text-anchor="end">${p}%</text>`; });
+  LEVELS.forEach(c => { s += `<text x="${x(c)}" y="${B + 18}" text-anchor="middle">${c}%</text>`; });
+  s += `<line x1="${x(50)}" y1="${y(50)}" x2="${x(100)}" y2="${y(100)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4"/>`;
+  s += `<text x="${x(52)}" y="${y(92)}">too cautious</text><text x="${x(98)}" y="${y(8)}" text-anchor="end">too sure</text>`;
+  s += `<text x="${(L + R) / 2}" y="${B + 40}" text-anchor="middle">how sure you said you were</text><text transform="translate(14 ${(T + B) / 2}) rotate(-90)" text-anchor="middle">how often you were right</text>`;
+  LEVELS.forEach(c => { const g = answers.filter(a => a.conf === c); if (!g.length) return; const p = 100 * g.filter(a => a.ok).length / g.length;
+    s += `<circle cx="${x(c)}" cy="${y(p)}" r="${4 + g.length * 1.5}" fill="var(--ink)"><title>${g.length} answer${g.length > 1 ? 's' : ''} at ${c}%, ${Math.round(p)}% right</title></circle>`; });
+  $('chart').innerHTML = s;
+}
+
+/* ---------- getting a file in ---------- */
+function readFile(f) {
+  if (!f) return;
+  if (/\.(xlsx?|numbers|ods)$/i.test(f.name)) return fail('That is a spreadsheet file. Save it as CSV first, then add the CSV here.');
+  if (f.size > 60 * 1024 * 1024) return fail('That file is over 60 MB, which is too large to read in a browser tab. Try a smaller extract.');
+  const fr = new FileReader();
+  fr.onload = () => { try { load(String(fr.result), f.name); } catch (e) { fail('That file could not be read as a CSV. Check its format and try again.'); } };
+  fr.onerror = () => fail('That file could not be opened. Try choosing it again.');
+  fr.readAsText(f);
+}
+$('file').addEventListener('change', e => readFile(e.target.files[0]));
+$('sample').addEventListener('click', () => load(sampleCSV(), 'Invented sample · online orders'));
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => readFile(e.dataTransfer.files[0]));
+</script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibration Game · Aleatoric Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* layout: one narrow column, a single statement at a time, then a results sheet with a calibration chart */
+:root{--bg:#ffffff;--ink:#0b0b0c;--muted:#6b6d72;--line:#d9dadd;--field:#f5f5f6;--good:#1f7a4d;--crit:#b3261e;--display:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);font-weight:300;font-size:16px;line-height:1.5}
+h1,h2,h3,p{margin:0}
+h1,h2{text-wrap:balance;font-weight:300}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+button{font:inherit;font-size:15px;font-weight:500;color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:2px;padding:10px 16px;cursor:pointer}
+button:hover:not(:disabled),button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+button:disabled{border-color:var(--line);color:var(--muted);cursor:not-allowed}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>.top a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:12px;font-weight:400}.top a.tool{font-size:13px;margin-left:auto}.top a.tool:hover{text-decoration:underline;text-underline-offset:5px}</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23fff'/%3E%3Crect x='3' y='3' width='58' height='58' fill='none' stroke='%23000' stroke-width='5'/%3E%3Crect x='37' y='37' width='24' height='24' fill='%23000'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line)}
+.top svg{flex:none}
+.top .tool{margin-left:auto}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px 64px}
+.intro{padding:40px 0 28px}
+.intro h1{font-size:clamp(30px,5vw,52px);line-height:1.08;letter-spacing:-.01em;max-width:16ch}
+.intro p{margin-top:16px;max-width:60ch;color:var(--muted);font-size:17px}
+</style>
+<header class="top">
+  <a href="../index.html" aria-label="Aleatoric Lab home"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" fill="none" stroke="currentColor" stroke-width="5"/><rect x="37" y="37" width="24" height="24" fill="currentColor"/></svg><span>Aleatoric Lab</span></a>
+  <a class="tool" href="../index.html#works">&larr; All works</a>
+</header>
+<div class="wrap">
+<section class="intro">
+  <h1>How sure are you, really?</h1>
+  <p>Ten statements. Say whether each is true or false, then say how sure you are. If you're well calibrated, the things you call 80% sure turn out right about 80% of the time.</p>
+</section>
+
+<style>
+.card{border:2px solid var(--ink);padding:24px;display:flex;flex-direction:column;gap:22px}
+.bar{display:flex;justify-content:space-between;gap:8px;padding-bottom:12px;border-bottom:8px solid var(--ink)}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.dots i{height:6px;border:1px solid var(--ink)}
+.dots i.on{background:var(--ink)}
+#statement{font-size:clamp(22px,3.4vw,30px);line-height:1.25;font-weight:300;min-height:3.75em;text-wrap:balance}
+.step{display:flex;flex-direction:column;gap:10px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.conf{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.conf button{padding:10px 0;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+@media (max-width:420px){.conf{grid-template-columns:repeat(3,1fr)}}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.go{display:flex;justify-content:flex-end}
+</style>
+<section class="card" id="play">
+  <div class="bar"><span class="mono" id="progress">Statement 1 of 10</span><span class="mono">True or false</span></div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <p id="statement" aria-live="polite"></p>
+  <div class="step"><span class="mono">1 · Your answer</span>
+    <div class="choices"><button type="button" id="b-true" aria-pressed="false">True</button><button type="button" id="b-false" aria-pressed="false">False</button></div>
+  </div>
+  <div class="step"><span class="mono">2 · How sure are you</span>
+    <div class="conf" id="conf"></div>
+    <div class="scale"><span>Coin flip</span><span>Certain</span></div>
+  </div>
+  <div class="go"><button type="button" id="next" disabled>Lock it in</button></div>
+</section>
+
+<style>
+#results{display:flex;flex-direction:column;gap:28px}
+#results[hidden]{display:none}
+.verdict{border:2px solid var(--ink);padding:24px;display:flex;flex-direction:column;gap:16px}
+.verdict h2{font-size:clamp(26px,4vw,38px);line-height:1.1}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-top:16px;border-top:8px solid var(--ink)}
+@media (max-width:480px){.nums{grid-template-columns:1fr}}
+.nums b{display:block;font-family:var(--mono);font-weight:500;font-size:26px;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:15px;max-width:62ch}
+.chart{display:flex;flex-direction:column;gap:10px}
+.chart svg{width:100%;height:auto;max-width:560px;display:block}
+.chart text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.review{display:flex;flex-direction:column}
+.item{display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.item .mark{font-family:var(--mono);font-weight:500}
+.item .mark.ok{color:var(--good)}.item .mark.no{color:var(--crit)}
+.item small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.item .c{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:3px}
+</style>
+<section id="results" hidden>
+  <div class="verdict">
+    <span class="mono">Your result</span>
+    <h2 id="headline"></h2>
+    <p class="muted" id="explain"></p>
+    <div class="nums">
+      <div><span class="mono">You got right</span><b id="n-right"></b></div>
+      <div><span class="mono">You felt</span><b id="n-conf"></b></div>
+      <div><span class="mono">Gap</span><b id="n-gap"></b></div>
+    </div>
+    <p class="muted" id="alltime"></p>
+    <div><button type="button" id="again">Play another ten</button></div>
+  </div>
+  <div class="chart">
+    <span class="mono">Your calibration curve</span>
+    <svg id="chart" viewBox="0 0 560 340" role="img" aria-label="Chart of how sure you said you were against how often you were right"></svg>
+    <p class="muted">Each dot is one confidence level you used. Dots on the line mean your confidence matched reality. Dots below the line mean you were too sure. Bigger dots hold more answers.</p>
+  </div>
+  <div>
+    <span class="mono">The answers</span>
+    <div class="review" id="review"></div>
+  </div>
+</section>
+</div>
+
+<script>
+const POOL = [
+  ['Sound travels faster in water than in air.', true, 'About 1,480 metres a second in water against roughly 340 in air.'],
+  ['A day on Venus is longer than a year on Venus.', true, 'Venus takes about 243 Earth days to spin once and about 225 to orbit the Sun.'],
+  ['Oxford University is older than the Aztec Empire.', true, 'Teaching at Oxford dates from around 1096. Tenochtitlan was founded in 1325.'],
+  ['Light from the Sun takes about eight minutes to reach Earth.', true, 'Roughly 8 minutes and 20 seconds.'],
+  ['Australia is wider than the Moon.', true, 'Australia is about 4,000 km across. The Moon is 3,474 km in diameter.'],
+  ['Botanically, a banana is a berry.', true, 'It is. A strawberry, oddly, is not.'],
+  ['Sharks existed before trees.', true, 'Sharks go back about 450 million years and the first trees about 385 million.'],
+  ['Canada has the longest coastline of any country.', true, 'Over 200,000 km, far ahead of any other country.'],
+  ['Gold is denser than lead.', true, 'Gold is 19.3 grams per cubic centimetre and lead is 11.3.'],
+  ['An octopus has three hearts.', true, 'Two pump blood through the gills and one pumps it round the body.'],
+  ['Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid.', true, 'The pyramid was built around 2560 BC. Cleopatra died in 30 BC.'],
+  ['Africa lies in all four hemispheres.', true, 'Both the equator and the prime meridian cross it.'],
+  ['Venus is the hottest planet in the Solar System.', true, 'Its thick atmosphere traps heat, so it is hotter than Mercury.'],
+  ['Brazil borders every other South American country except two.', true, 'Only Chile and Ecuador have no border with Brazil.'],
+  ['Edinburgh is further west than Bristol.', true, 'Edinburgh sits at about 3.2°W and Bristol at about 2.6°W.'],
+  ['Jupiter has more mass than all the other planets combined.', true, 'About two and a half times as much.'],
+  ['The summit of Everest is the point on Earth farthest from the planet\'s centre.', false, 'That is Chimborazo in Ecuador, because the Earth bulges at the equator.'],
+  ['Adults have more bones than babies.', false, 'Babies have around 300, which fuse down to 206.'],
+  ['The Atlantic is the largest ocean.', false, 'The Pacific is roughly twice its size.'],
+  ['The Eiffel Tower opened before the Statue of Liberty was dedicated.', false, 'Liberty was dedicated in 1886. The tower opened in 1889.'],
+  ['There are more stars in the Milky Way than trees on Earth.', false, 'Earth has about three trillion trees. The galaxy has a few hundred billion stars.'],
+  ['The Sahara is the largest desert on Earth.', false, 'Antarctica is. A desert is defined by low rainfall, not heat.'],
+  ['Napoleon was unusually short for a Frenchman of his time.', false, 'He was around average height. The myth comes partly from confusion between French and English inches.'],
+  ['Lightning never strikes the same place twice.', false, 'Tall buildings are struck many times a year.'],
+  ['Istanbul is the capital of Turkey.', false, 'The capital is Ankara.'],
+  ['Sydney is the capital of Australia.', false, 'The capital is Canberra.'],
+  ['Old window glass is thicker at the bottom because glass flows slowly over time.', false, 'Glass is a solid. Old panes were uneven when they were made.'],
+  ['Goldfish have a memory of only a few seconds.', false, 'They can remember things for months.'],
+  ['The Thames is the longest river in the United Kingdom.', false, 'The Severn is slightly longer, at about 354 km against 346.'],
+  ['The Great Wall of China is visible to the naked eye from the Moon.', false, 'No human structure can be seen from the Moon without aid.']
+];
+const LEVELS = [50, 60, 70, 80, 90, 100];
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+let round = [], idx = 0, answers = [], pick = null, conf = null;
+
+$('conf').innerHTML = LEVELS.map(l => `<button type="button" data-c="${l}" aria-pressed="false">${l}%</button>`).join('');
+
+function start() {
+  const t = shuffle(POOL.filter(q => q[1])).slice(0, 5), f = shuffle(POOL.filter(q => !q[1])).slice(0, 5);
+  round = shuffle(t.concat(f)); idx = 0; answers = [];
+  $('results').hidden = true; $('play').hidden = false;
+  show();
+}
+function show() {
+  pick = null; conf = null;
+  $('statement').textContent = round[idx][0];
+  $('progress').textContent = 'Statement ' + (idx + 1) + ' of 10';
+  $('dots').innerHTML = round.map((_, i) => `<i class="${i <= idx ? 'on' : ''}"></i>`).join('');
+  $('next').textContent = idx === 9 ? 'See my results' : 'Lock it in';
+  sync();
+}
+function sync() {
+  $('b-true').setAttribute('aria-pressed', pick === true);
+  $('b-false').setAttribute('aria-pressed', pick === false);
+  document.querySelectorAll('#conf button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.c === conf));
+  $('next').disabled = pick === null || conf === null;
+}
+$('b-true').addEventListener('click', () => { pick = true; sync(); });
+$('b-false').addEventListener('click', () => { pick = false; sync(); });
+document.querySelectorAll('#conf button').forEach(b => b.addEventListener('click', () => { conf = +b.dataset.c; sync(); }));
+$('next').addEventListener('click', () => {
+  answers.push({q: round[idx], pick, conf, ok: pick === round[idx][1]});
+  idx++;
+  if (idx < 10) show(); else finish();
+});
+$('again').addEventListener('click', () => { start(); window.scrollTo(0, 0); });
+
+function finish() {
+  const right = answers.filter(a => a.ok).length;
+  const hit = right * 10;
+  const felt = Math.round(answers.reduce((s, a) => s + a.conf, 0) / 10);
+  const gap = felt - hit;
+  let head, text;
+  if (gap > 10) { head = 'You were overconfident'; text = `You felt ${felt}% sure on average but only ${hit}% of your answers were right. Most people land here. It is the same habit that makes a chatbot sound certain when it is guessing.`; }
+  else if (gap < -10) { head = 'You were underconfident'; text = `You felt ${felt}% sure on average but ${hit}% of your answers were right. You know more than you give yourself credit for.`; }
+  else { head = 'You were well calibrated'; text = `You felt ${felt}% sure on average and ${hit}% of your answers were right. Your sense of your own knowledge matched reality.`; }
+  $('headline').textContent = head;
+  $('explain').textContent = text + ' Ten statements is a small sample, so play a few rounds before trusting the verdict.';
+  $('n-right').textContent = hit + '%';
+  $('n-conf').textContent = felt + '%';
+  $('n-gap').textContent = (gap > 0 ? '+' : gap < 0 ? '−' : '') + Math.abs(gap) + ' pts';
+
+  let all = '';
+  try {
+    const s = JSON.parse(localStorage.getItem('aleatoric-calibration') || '{"n":0,"right":0,"conf":0}');
+    s.n += 10; s.right += right; s.conf += answers.reduce((t, a) => t + a.conf, 0);
+    localStorage.setItem('aleatoric-calibration', JSON.stringify(s));
+    if (s.n > 10) all = `Across ${s.n} statements on this device you felt ${Math.round(s.conf / s.n)}% sure and got ${Math.round(100 * s.right / s.n)}% right.`;
+  } catch (e) {}
+  $('alltime').textContent = all; $('alltime').hidden = !all;
+
+  drawChart();
+  $('review').innerHTML = answers.map(a => `<div class="item">
+      <span class="mark ${a.ok ? 'ok' : 'no'}" aria-label="${a.ok ? 'Right' : 'Wrong'}">${a.ok ? '✓' : '✗'}</span>
+      <div>${a.q[0]}<small>${a.q[1] ? 'True' : 'False'}. ${a.q[2]}</small></div>
+      <span class="c">You said ${a.pick ? 'true' : 'false'} at ${a.conf}%</span></div>`).join('');
+  $('play').hidden = true; $('results').hidden = false;
+  $('headline').scrollIntoView({block: 'center'});
+}
+
+function drawChart() {
+  const L = 56, R = 540, T = 20, B = 290;
+  const x = c => L + (c - 50) / 50 * (R - L), y = p => B - p / 100 * (B - T);
+  let s = '';
+  [0, 25, 50, 75, 100].forEach(p => { s += `<line x1="${L}" x2="${R}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 8}" y="${y(p) + 4}" text-anchor="end">${p}%</text>`; });
+  LEVELS.forEach(c => { s += `<text x="${x(c)}" y="${B + 18}" text-anchor="middle">${c}%</text>`; });
+  s += `<line x1="${x(50)}" y1="${y(50)}" x2="${x(100)}" y2="${y(100)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4"/>`;
+  s += `<text x="${x(52)}" y="${y(92)}">too cautious</text><text x="${x(98)}" y="${y(8)}" text-anchor="end">too sure</text>`;
+  s += `<text x="${(L + R) / 2}" y="${B + 40}" text-anchor="middle">how sure you said you were</text>`;
+  s += `<text transform="translate(14 ${(T + B) / 2}) rotate(-90)" text-anchor="middle">how often you were right</text>`;
+  LEVELS.forEach(c => {
+    const g = answers.filter(a => a.conf === c); if (!g.length) return;
+    const p = 100 * g.filter(a => a.ok).length / g.length;
+    s += `<circle cx="${x(c)}" cy="${y(p)}" r="${4 + g.length * 1.5}" fill="var(--ink)"><title>${g.length} answer${g.length > 1 ? 's' : ''} at ${c}%, ${Math.round(p)}% right</title></circle>`;
+  });
+  $('chart').innerHTML = s;
+}
+start();
+</script>
+</body>
+</html>

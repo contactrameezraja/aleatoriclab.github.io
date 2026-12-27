@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uncertainty Label Generator · Aleatoric Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* layout: short form on the left, a printed-style label on the right, stacked on phones */
+:root{--bg:#ffffff;--ink:#0b0b0c;--muted:#6b6d72;--line:#d9dadd;--field:#f5f5f6;--good:#1f7a4d;--warn:#a86400;--crit:#b3261e;--display:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);font-weight:300;font-size:16px;line-height:1.5}
+h1,h2,h3,p{margin:0}
+h1,h2{text-wrap:balance;font-weight:300}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>.top a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:12px;font-weight:400}.top a.tool{font-size:13px;margin-left:auto}.top a.tool:hover{text-decoration:underline;text-underline-offset:5px}</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23fff'/%3E%3Crect x='3' y='3' width='58' height='58' fill='none' stroke='%23000' stroke-width='5'/%3E%3Crect x='37' y='37' width='24' height='24' fill='%23000'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line)}
+.top svg{flex:none}
+.top .name{font-weight:300;letter-spacing:.02em}
+.top .tool{margin-left:auto}
+.intro{padding:40px 24px 28px;max-width:1180px;margin:0 auto}
+.intro h1{font-size:clamp(30px,5vw,52px);line-height:1.08;letter-spacing:-.01em;max-width:18ch}
+.intro p{margin-top:16px;max-width:62ch;color:var(--muted);font-size:17px}
+</style>
+<header class="top">
+  <a href="../index.html" aria-label="Aleatoric Lab home"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" fill="none" stroke="currentColor" stroke-width="5"/><rect x="37" y="37" width="24" height="24" fill="currentColor"/></svg><span>Aleatoric Lab</span></a>
+  <a class="tool" href="../index.html#works">&larr; All works</a>
+</header>
+<section class="intro">
+  <h1>Say how far your model can be trusted</h1>
+  <p>Answer a few questions about a model and get a one-page label in plain English. It states what the model knows, what it doesn't know yet, and what nobody can know.</p>
+</section>
+
+<style>
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;max-width:1180px;margin:0 auto;padding:0 24px 64px;align-items:start}
+@media (max-width:860px){.work{grid-template-columns:minmax(0,1fr);gap:32px}}
+form{display:flex;flex-direction:column;gap:18px}
+.note{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border:1px dashed var(--line);font-size:14px;color:var(--muted)}
+.note button{margin-left:auto}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:14px;font-weight:500}
+.f small{font-size:13px;color:var(--muted)}
+input,select,textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:2px;padding:10px 12px}
+textarea{min-height:92px;resize:vertical}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:18px}
+legend{padding:0;margin-bottom:4px}
+button{font:inherit;font-size:14px;font-weight:500;color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:2px;padding:8px 14px;cursor:pointer}
+button:hover{background:var(--ink);color:var(--bg)}
+button.quiet{border-color:var(--line);font-weight:300}
+</style>
+<main class="work">
+<form id="form" autocomplete="off">
+  <div class="note" id="example-note"><span>Filled in with an invented example. Change any field and the label updates.</span><button type="button" class="quiet" id="clear">Clear the example</button></div>
+
+  <fieldset>
+    <legend class="mono">1 · The model</legend>
+    <div class="f"><label for="f-name">What is the model called?</label><input id="f-name" type="text" value="Day-ahead demand forecast v3"></div>
+    <div class="f"><label for="f-predicts">What does it predict?</label><input id="f-predicts" type="text" value="hourly electricity demand for the next day, in megawatts"></div>
+    <div class="f"><label for="f-trained">What did it learn from?</label><input id="f-trained" type="text" value="four years of half-hourly demand and weather data, 2021 to 2024"><small>The data and the period it covers.</small></div>
+  </fieldset>
+
+  <fieldset>
+    <legend class="mono">2 · How it was checked</legend>
+    <div class="f"><label for="f-tested">What was it tested on?</label>
+      <select id="f-tested">
+        <option value="same">The same data it learned from</option>
+        <option value="heldout">Unseen data from the same source and period</option>
+        <option value="time" selected>A later period than it learned from</option>
+        <option value="place">A different place or group of people</option>
+        <option value="live">Real outcomes in live use</option>
+      </select></div>
+    <div class="f"><label for="f-metric">How did it do?</label><input id="f-metric" type="text" value="Average error of 3.1% across 2025"><small>One headline result, in words a non-specialist would follow.</small></div>
+    <div class="f"><label for="f-ranges">Does it say how sure it is?</label>
+      <select id="f-ranges">
+        <option value="none">No, it gives a single number</option>
+        <option value="unchecked">Yes, but the ranges were never checked</option>
+        <option value="checked" selected>Yes, and the ranges were checked against outcomes</option>
+      </select></div>
+    <div class="pair" id="cal-fields">
+      <div class="f"><label for="f-stated">Range it claims (%)</label><input id="f-stated" type="number" min="1" max="99" value="90"></div>
+      <div class="f"><label for="f-observed">How often the truth fell inside (%)</label><input id="f-observed" type="number" min="0" max="100" value="84"></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend class="mono">3 · The limits</legend>
+    <div class="f"><label for="f-weak">Where is it known to struggle?</label><textarea id="f-weak">Bank holidays and the week after Christmas
+Cold snaps below minus 5°C
+Days with large industrial outages</textarea><small>One per line. These are gaps that more data could close.</small></div>
+    <div class="f"><label for="f-noise">What can no model predict here?</label><input id="f-noise" type="text" value="weather forecast error on the day and how individual households behave"><small>The randomness that stays however much data you add.</small></div>
+    <div class="f"><label for="f-human">Does a person check it before anyone acts?</label>
+      <select id="f-human">
+        <option value="always">Always</option>
+        <option value="high" selected>Only for high-stakes decisions</option>
+        <option value="never">Never</option>
+      </select></div>
+    <div class="f"><label for="f-date">Last reviewed</label><input id="f-date" type="date" value="2026-12-03"></div>
+  </fieldset>
+</form>
+
+<style>
+.out{position:sticky;top:20px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:860px){.out{position:static}}
+.label{border:2px solid var(--ink);padding:22px 22px 18px;background:var(--bg)}
+.label h2{font-size:34px;line-height:1.05}
+.label .sub{margin-top:6px;font-size:15px;color:var(--muted);overflow-wrap:anywhere}
+.rule{height:8px;background:var(--ink);margin:16px 0 0}
+.row{padding:14px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.row:last-of-type{border-bottom:0}
+.row p,.row li{font-size:15px;overflow-wrap:anywhere}
+.row ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:2px}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+.pill{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border:1px solid currentColor;border-radius:999px}
+.pill.good{color:var(--good)}.pill.warn{color:var(--warn)}.pill.crit{color:var(--crit)}
+.meter{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.meter i{height:10px;border:1px solid var(--ink)}
+.meter i.on{background:var(--ink)}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+.bars .track{height:10px;background:var(--field);border:1px solid var(--line)}
+.bars .fill{display:block;height:100%;background:var(--ink)}
+.bars .fill.obs{background:var(--muted)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:14px;padding-top:12px;border-top:2px solid var(--ink)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#copied{font-size:14px;color:var(--muted)}
+</style>
+<aside class="out">
+  <article class="label" id="label" aria-live="polite"></article>
+  <div class="actions"><button type="button" id="copy">Copy label as text</button><span id="copied" role="status"></span></div>
+  <p class="mono" style="text-transform:none;letter-spacing:0;font-size:12px">The evidence score rates how well the claims are backed up. It does not rate how good the model is.</p>
+</aside>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const val = id => $(id).value.trim();
+const ids = ['f-name','f-predicts','f-trained','f-tested','f-metric','f-ranges','f-stated','f-observed','f-weak','f-noise','f-human','f-date'];
+
+const TESTED = {
+  same: ['It has only been checked on the data it learned from, so its real accuracy is unknown.', 0],
+  heldout: ['It was checked on data it had not seen, taken from the same source and period it learned from.', 1],
+  time: ['It was checked on a later period than the one it learned from.', 2],
+  place: ['It was checked on a different place or group of people from the one it learned from.', 2],
+  live: ['It has been checked against real outcomes in live use.', 3]
+};
+const HUMAN = {
+  always: 'A person reviews every prediction before anyone acts on it.',
+  high: 'A person reviews predictions before high-stakes decisions. Routine ones go through unchecked.',
+  never: 'Nobody reviews predictions before they are acted on.'
+};
+
+function build() {
+  const d = {
+    name: val('f-name') || 'Unnamed model',
+    predicts: val('f-predicts'),
+    trained: val('f-trained'),
+    tested: $('f-tested').value,
+    metric: val('f-metric'),
+    ranges: $('f-ranges').value,
+    stated: parseFloat($('f-stated').value),
+    observed: parseFloat($('f-observed').value),
+    weak: $('f-weak').value.split('\n').map(s => s.trim()).filter(Boolean),
+    noise: val('f-noise'),
+    human: $('f-human').value,
+    date: $('f-date').value
+  };
+  const hasCal = d.ranges === 'checked' && isFinite(d.stated) && isFinite(d.observed);
+  d.hasCal = hasCal;
+  d.gap = hasCal ? Math.round((d.observed - d.stated) * 10) / 10 : null;
+
+  let score = TESTED[d.tested][1];
+  if (d.ranges === 'unchecked') score += 1;
+  if (d.ranges === 'checked') score += hasCal && Math.abs(d.gap) <= 5 ? 3 : 2;
+  if (d.weak.length) score += 1;
+  if (d.noise) score += 1;
+  d.score = score;
+  d.level = score >= 6 ? ['Well evidenced', 'good'] : score >= 3 ? ['Partly evidenced', 'warn'] : ['Thin evidence', 'crit'];
+
+  if (d.ranges === 'none') d.sure = 'It gives a single number with no range, so it never says how sure it is. Treat every prediction as equally uncertain.';
+  else if (d.ranges === 'unchecked') d.sure = 'It gives a range with each prediction, but nobody has checked whether those ranges hold up. Treat them as a guide only.';
+  else if (!hasCal) d.sure = 'It gives a range with each prediction and the ranges were checked against outcomes. The figures have not been entered.';
+  else {
+    const g = Math.abs(d.gap);
+    const base = `It claims the truth will fall inside its range ${d.stated}% of the time. In testing that happened ${d.observed}% of the time.`;
+    if (d.gap < -2) d.sure = `${base} It is overconfident by ${g} points, so its ranges are too narrow.`;
+    else if (d.gap > 2) d.sure = `${base} It is underconfident by ${g} points, so its ranges are wider than they need to be.`;
+    else d.sure = `${base} Its ranges can be taken at face value.`;
+  }
+  d.reviewed = d.date ? new Date(d.date + 'T00:00').toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'}) : 'Not recorded';
+  return d;
+}
+
+function render() {
+  const d = build();
+  $('cal-fields').hidden = d.ranges !== 'checked';
+  const meter = Array.from({length: 8}, (_, i) => `<i class="${i < d.score ? 'on' : ''}"></i>`).join('');
+  const bars = d.hasCal ? `<div class="bars" role="img" aria-label="Claimed ${d.stated} percent, observed ${d.observed} percent">
+      <span>Claimed</span><span class="track"><span class="fill" style="width:${Math.max(0, Math.min(100, d.stated))}%"></span></span><span>${d.stated}%</span>
+      <span>Observed</span><span class="track"><span class="fill obs" style="width:${Math.max(0, Math.min(100, d.observed))}%"></span></span><span>${d.observed}%</span>
+    </div>` : '';
+  const weak = d.weak.length ? `<ul>${d.weak.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '<p>No weak spots have been recorded. That usually means nobody has looked, so assume there are some.</p>';
+  $('label').innerHTML = `
+    <span class="mono">Uncertainty label</span>
+    <h2>${esc(d.name)}</h2>
+    <p class="sub">${d.predicts ? 'Predicts ' + esc(d.predicts) : 'What it predicts has not been stated'}</p>
+    <div class="rule"></div>
+    <div class="row"><div class="head"><span class="mono">Evidence for these claims</span><span class="pill ${d.level[1]}">${d.level[0]} · ${d.score} of 8</span></div><div class="meter" aria-hidden="true">${meter}</div></div>
+    <div class="row"><span class="mono">What it learned from</span><p>${d.trained ? esc(d.trained.charAt(0).toUpperCase() + d.trained.slice(1)) + '.' : 'Not stated.'}</p></div>
+    <div class="row"><span class="mono">How it was checked</span><p>${TESTED[d.tested][0]}${d.metric ? ' ' + esc(d.metric) + '.' : ''}</p></div>
+    <div class="row"><span class="mono">Does it say how sure it is</span><p>${d.sure}</p>${bars}</div>
+    <div class="row"><span class="mono">What it doesn't know yet · more data could fix this</span>${weak}</div>
+    <div class="row"><span class="mono">What nobody can know · more data will not fix this</span><p>${d.noise ? esc(d.noise.charAt(0).toUpperCase() + d.noise.slice(1)) + '.' : 'Not stated. Every prediction task has some randomness that cannot be removed.'}</p></div>
+    <div class="row"><span class="mono">Before you act on it</span><p>${HUMAN[d.human]}</p></div>
+    <div class="foot"><span class="mono">Reviewed ${esc(d.reviewed)}</span><span class="mono">Aleatoric Lab</span></div>`;
+  return d;
+}
+
+function asText(d) {
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  return [
+    'UNCERTAINTY LABEL',
+    d.name,
+    d.predicts ? 'Predicts ' + d.predicts : '',
+    '',
+    `Evidence for these claims. ${d.level[0]}, ${d.score} of 8.`,
+    '',
+    'WHAT IT LEARNED FROM',
+    d.trained ? cap(d.trained) + '.' : 'Not stated.',
+    '',
+    'HOW IT WAS CHECKED',
+    TESTED[d.tested][0] + (d.metric ? ' ' + d.metric + '.' : ''),
+    '',
+    'DOES IT SAY HOW SURE IT IS',
+    d.sure,
+    '',
+    "WHAT IT DOESN'T KNOW YET (more data could fix this)",
+    d.weak.length ? d.weak.map(w => '- ' + w).join('\n') : 'No weak spots have been recorded.',
+    '',
+    'WHAT NOBODY CAN KNOW (more data will not fix this)',
+    d.noise ? cap(d.noise) + '.' : 'Not stated.',
+    '',
+    'BEFORE YOU ACT ON IT',
+    HUMAN[d.human],
+    '',
+    'Reviewed ' + d.reviewed
+  ].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n');
+}
+
+ids.forEach(id => { $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
+$('form').addEventListener('submit', e => e.preventDefault());
+$('clear').addEventListener('click', () => {
+  ['f-name','f-predicts','f-trained','f-metric','f-weak','f-noise','f-stated','f-observed'].forEach(id => { $(id).value = ''; });
+  $('f-tested').value = 'same'; $('f-ranges').value = 'none'; $('f-human').value = 'never';
+  $('example-note').hidden = true;
+  render(); $('f-name').focus();
+});
+$('copy').addEventListener('click', async () => {
+  const text = asText(build());
+  try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Copied.'; }
+  catch (e) { $('copied').textContent = 'Copying is blocked here. Select the label and copy it by hand.'; }
+  setTimeout(() => { $('copied').textContent = ''; }, 4000);
+});
+render();
+</script>
+</body>
+</html>

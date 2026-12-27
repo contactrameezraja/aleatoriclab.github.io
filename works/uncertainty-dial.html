@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uncertainty Dial · Aleatoric Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* layout: nine dials on the left, the instructions they write on the right, stacked on phones */
+:root{--bg:#ffffff;--ink:#0b0b0c;--muted:#6b6d72;--line:#d9dadd;--field:#f5f5f6;--display:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);font-weight:300;font-size:16px;line-height:1.5}
+h1,h2,h3,p{margin:0}
+h1,h2{text-wrap:balance;font-weight:300}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+button{font:inherit;font-size:14px;font-weight:500;color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:2px;padding:8px 14px;cursor:pointer}
+button:hover,button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>.top a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:12px;font-weight:400}.top a.tool{font-size:13px;margin-left:auto}.top a.tool:hover{text-decoration:underline;text-underline-offset:5px}</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23fff'/%3E%3Crect x='3' y='3' width='58' height='58' fill='none' stroke='%23000' stroke-width='5'/%3E%3Crect x='37' y='37' width='24' height='24' fill='%23000'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line)}
+.top svg{flex:none}
+.top .tool{margin-left:auto}
+.intro{padding:40px 24px 28px;max-width:1180px;margin:0 auto}
+.intro h1{font-size:clamp(30px,5vw,52px);line-height:1.08;letter-spacing:-.01em;max-width:18ch}
+.intro p{margin-top:16px;max-width:62ch;color:var(--muted);font-size:17px}
+</style>
+<header class="top">
+  <a href="../index.html" aria-label="Aleatoric Lab home"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" fill="none" stroke="currentColor" stroke-width="5"/><rect x="37" y="37" width="24" height="24" fill="currentColor"/></svg><span>Aleatoric Lab</span></a>
+  <a class="tool" href="../index.html#works">&larr; All works</a>
+</header>
+<section class="intro">
+  <h1>Make your chatbot say what it doesn't know</h1>
+  <p>Chatbots sound sure even when they are guessing. Set the dials and this page writes instructions you can paste into any assistant so it is honest about its doubt.</p>
+</section>
+
+<style>
+.work{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;max-width:1180px;margin:0 auto;padding:0 24px 64px;align-items:start}
+@media (max-width:860px){.work{grid-template-columns:minmax(0,1fr);gap:32px}}
+.presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.presets .mono{margin-right:4px}
+.dials{display:flex;flex-direction:column}
+.dial{padding:20px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.dial:last-child{border-bottom:0}
+.dial .t{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.dial label{font-weight:500}
+.dial .now{font-family:var(--mono);font-size:12px}
+.dial .now.off{color:var(--muted)}
+.dial p{font-size:14px;color:var(--muted);max-width:60ch}
+input[type=range]{width:100%;margin:4px 0 0;accent-color:var(--ink);cursor:pointer}
+.ticks{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:12px;color:var(--muted)}
+.ticks span:nth-child(2){text-align:center}.ticks span:nth-child(3){text-align:right}
+</style>
+<main class="work">
+<section>
+  <div class="presets"><span class="mono">Start from</span>
+    <button type="button" data-preset="light">Light touch</button>
+    <button type="button" data-preset="careful">Careful</button>
+    <button type="button" data-preset="forecaster">Forecaster</button>
+    <button type="button" data-preset="reset">Reset</button>
+  </div>
+  <div class="dials" id="dials"></div>
+</section>
+
+<style>
+.out{position:sticky;top:20px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:860px){.out{position:static}}
+.sheet{border:2px solid var(--ink);padding:22px}
+.sheet .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-bottom:12px;border-bottom:8px solid var(--ink);margin-bottom:16px}
+#text{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-family:var(--display)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#copied,.hint{font-size:14px;color:var(--muted)}
+</style>
+<aside class="out">
+  <div class="sheet">
+    <div class="head"><span class="mono">Your custom instructions</span><span class="mono" id="count"></span></div>
+    <pre id="text" aria-live="polite"></pre>
+  </div>
+  <div class="actions"><button type="button" id="copy">Copy instructions</button><span id="copied" role="status"></span></div>
+  <p class="hint">Paste them into your assistant's custom instructions or system prompt, or at the start of a chat.</p>
+</aside>
+</main>
+
+<script>
+const DIALS = [
+  {id:'conf', title:'How it states confidence', ask:'Vague words like "probably" hide how sure the model is.', opts:['Leave as is','Low, medium, high','Rough percentages'],
+   text:[null,'For any claim that matters to my decision, say whether your confidence is low, medium or high.','For any claim that matters to my decision, give a rough percentage for how likely it is to be right. Use round numbers and do not fake precision.']},
+  {id:'idk', title:'Saying it doesn\'t know', ask:'By default most models answer anyway.', opts:['Leave as is','Admit the gap','Refuse to guess'],
+   text:[null,'If you don\'t know something, say so plainly before offering your best guess.','If you don\'t know something, say so and stop. Only guess if I ask you to.']},
+  {id:'label', title:'Marking guesses', ask:'Facts and guesses usually arrive in the same confident voice.', opts:['Leave as is','Flag guesses','Sort every claim'],
+   text:[null,'Mark anything you are guessing or inferring so I can tell it apart from what you know.','For each key claim, tell me whether you know it, inferred it or guessed it.']},
+  {id:'kind', title:'Two kinds of unsure', ask:'Some doubt goes away with more information. Some is down to chance and never will.', opts:['Leave as is','When it matters','Always'],
+   text:[null,'When uncertainty affects my decision, tell me whether finding more information could reduce it or whether it is down to chance and cannot be removed.','Whenever you are unsure, say which kind of unsure it is. Either more information would settle it, or it is down to chance and nobody could know.']},
+  {id:'basis', title:'Where claims come from', ask:'A claim you can trace is a claim you can check.', opts:['Leave as is','When surprising','Every key claim'],
+   text:[null,'Be ready to tell me what any claim rests on, and volunteer it when the claim is surprising.','For each key claim, say what it rests on. That might be something I gave you, something you looked up, your general training or your own reasoning.']},
+  {id:'stale', title:'Out-of-date knowledge', ask:'A model\'s knowledge stops at its training date and it rarely mentions this.', opts:['Leave as is','Fast-moving topics','Always'],
+   text:[null,'For topics that change quickly, warn me that your information may be out of date and say roughly when it dates from.','Whenever a fact could have changed since you were trained, say so and suggest how I could check it.']},
+  {id:'hedge', title:'Where the hedging goes', ask:'Blanket disclaimers tell you nothing about which part is weak.', opts:['Leave as is','On the claim','One line at the end'],
+   text:[null,'Do not use blanket disclaimers. Attach each doubt to the specific claim it applies to.','Do not scatter hedges through the answer. Answer directly, then finish with one line that says which part you are least sure of.']},
+  {id:'mind', title:'What would change its mind', ask:'An honest answer can say what evidence would overturn it.', opts:['Leave as is','For big calls','Always'],
+   text:[null,'For recommendations and predictions, tell me what evidence would change your answer.','End every substantive answer by telling me what evidence would change it.']},
+  {id:'push', title:'Challenging my certainty', ask:'Models tend to accept whatever you state as fact and build on it.', opts:['Leave as is','When I\'m shaky','Always ask'],
+   text:[null,'If I state something as fact and it looks shaky, tell me and explain why.','When I state something as fact, ask what it rests on before you build on it.']}
+];
+const PRESETS = {light:[1,1,1,0,0,1,1,0,0], careful:[1,1,2,1,1,1,1,1,1], forecaster:[2,1,2,2,2,2,1,2,1], reset:[0,0,0,0,0,0,0,0,0]};
+const $ = id => document.getElementById(id);
+
+$('dials').innerHTML = DIALS.map(d => `
+  <div class="dial">
+    <div class="t"><label for="d-${d.id}">${d.title}</label><span class="now" id="n-${d.id}"></span></div>
+    <p>${d.ask}</p>
+    <input type="range" id="d-${d.id}" min="0" max="2" step="1" value="0" aria-describedby="n-${d.id}">
+    <div class="ticks" aria-hidden="true"><span>${d.opts[0]}</span><span>${d.opts[1]}</span><span>${d.opts[2]}</span></div>
+  </div>`).join('');
+
+function instructions() {
+  const lines = DIALS.map(d => d.text[+$('d-' + d.id).value]).filter(Boolean);
+  if (!lines.length) return {n: 0, text: 'Move a dial and the instructions appear here.'};
+  return {n: lines.length, text: 'Handle uncertainty in your answers to me as follows.\n\n' + lines.map(l => '- ' + l).join('\n') + '\n\nNever sound more certain than you are. A confident wrong answer costs me more than an honest "I\'m not sure".'};
+}
+function render() {
+  DIALS.forEach(d => { const v = +$('d-' + d.id).value, n = $('n-' + d.id); n.textContent = d.opts[v]; n.classList.toggle('off', v === 0); $('d-' + d.id).setAttribute('aria-valuetext', d.opts[v]); });
+  const out = instructions();
+  $('text').textContent = out.text;
+  $('count').textContent = out.n + ' of ' + DIALS.length + ' dials set';
+  const now = DIALS.map(d => +$('d-' + d.id).value).join();
+  document.querySelectorAll('[data-preset]').forEach(b => b.setAttribute('aria-pressed', b.dataset.preset !== 'reset' && PRESETS[b.dataset.preset].join() === now));
+}
+function apply(name) { PRESETS[name].forEach((v, i) => { $('d-' + DIALS[i].id).value = v; }); render(); }
+
+DIALS.forEach(d => $('d-' + d.id).addEventListener('input', render));
+document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => apply(b.dataset.preset)));
+$('copy').addEventListener('click', async () => {
+  const out = instructions();
+  if (!out.n) { $('copied').textContent = 'Set at least one dial first.'; return; }
+  try { await navigator.clipboard.writeText(out.text); $('copied').textContent = 'Copied.'; }
+  catch (e) { $('copied').textContent = 'Copying is blocked here. Select the text and copy it by hand.'; }
+  setTimeout(() => { $('copied').textContent = ''; }, 4000);
+});
+apply('careful');
+</script>
+</body>
+</html>
